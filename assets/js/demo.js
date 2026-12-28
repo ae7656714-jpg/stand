@@ -170,8 +170,26 @@ const ORDER_SEED = [
   }
 ];
 
+const OFFERS_SEED = [
+  {
+    id: "of-1", store_id: "st-nour", title: "خصم 20% على فساتين السواريه", title_en: "20% off evening gowns",
+    discount_type: "percent", discount_value: 20, target_type: "category", category_slug: "dresses", product_ids: [],
+    is_active: true, sort_order: 1, created_at: new Date(Date.now() - 6 * 3600_000).toISOString()
+  },
+  {
+    id: "of-2", store_id: "st-khatwa", title: "150 ج.م خصم على أي حذاء", title_en: "EGP 150 off any pair of shoes",
+    discount_type: "amount", discount_value: 150, target_type: "category", category_slug: "shoes", product_ids: [],
+    is_active: true, sort_order: 2, created_at: new Date(Date.now() - 20 * 3600_000).toISOString()
+  },
+  {
+    id: "of-3", store_id: "st-street", title: "10% على أول طلب من ستريت لاب", title_en: "10% off your first Street Lab order",
+    discount_type: "percent", discount_value: 10, target_type: "products", category_slug: "", product_ids: ["pr-01", "pr-02"],
+    is_active: true, sort_order: 3, created_at: new Date(Date.now() - 30 * 3600_000).toISOString()
+  }
+];
+
 /* ---------------------------------------------------------------- backend */
-const LS_KEY = "stand.demo.v6";
+const LS_KEY = "stand.demo.v7";
 const AUTH_KEY = "stand.demo.auth";
 
 const storeName = (id) => (STORES.find((s) => s.id === id) || {}).name || "";
@@ -183,7 +201,7 @@ export class DemoDB {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) { try { this.data = JSON.parse(raw); } catch { this.data = null; } }
     if (!this.data || !this.data.stores || !this.data.areas) {
-      this.data = { stores: STORES, products: PRODUCTS, orders: ORDER_SEED, areas: AREAS, seq: 1004 };
+      this.data = { stores: STORES, products: PRODUCTS, orders: ORDER_SEED, areas: AREAS, offers: OFFERS_SEED, seq: 1004 };
       this.persist();
     }
   }
@@ -349,6 +367,31 @@ export class DemoDB {
       revenue: orders.filter((o) => o.status === "delivered").reduce((s, o) => s + Number(o.total), 0),
       pendingValue: orders.filter((o) => o.status !== "cancelled" && o.status !== "delivered").reduce((s, o) => s + Number(o.total), 0)
     };
+  }
+
+  /* --- عروض --- */
+  async offers({ includeInactive = false } = {}) {
+    const store = (id) => this.data.stores.find((s) => s.id === id) || {};
+    return (this.data.offers || [])
+      .filter((o) => includeInactive || o.is_active !== false)
+      .slice()
+      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+      .map((o) => ({
+        ...o,
+        store_name: store(o.store_id).name,
+        store_name_en: store(o.store_id).name_en,
+        store_slug: store(o.store_id).slug
+      }));
+  }
+  async saveOffer(data) {
+    this.data.offers = this.data.offers || [];
+    if (data.id) Object.assign(this.data.offers.find((o) => o.id === data.id), data);
+    else this.data.offers.push({ ...data, id: "of-" + Date.now(), created_at: new Date().toISOString() });
+    this.persist();
+  }
+  async deleteOffer(id) {
+    this.data.offers = (this.data.offers || []).filter((o) => o.id !== id);
+    this.persist();
   }
 
   async uploadImage(file) {

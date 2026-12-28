@@ -234,6 +234,40 @@ class SupabaseDB {
     };
   }
 
+  /* --- عروض --- */
+  async offers({ includeInactive = false } = {}) {
+    let q = this.sb.from("offers").select("*, stores(name, name_en, slug)").order("sort_order");
+    if (!includeInactive) q = q.eq("is_active", true);
+    const { data, error } = await q;
+    if (error) throw error;
+    return (data || []).map((o) => ({
+      ...o,
+      store_name: o.stores?.name,
+      store_name_en: o.stores?.name_en,
+      store_slug: o.stores?.slug
+    }));
+  }
+  async saveOffer(data) {
+    const payload = {
+      store_id: data.store_id, title: data.title, title_en: data.title_en || null,
+      discount_type: data.discount_type, discount_value: Number(data.discount_value) || 0,
+      target_type: data.target_type || "category", category_slug: data.category_slug || null,
+      product_ids: data.product_ids || [], is_active: data.is_active !== false,
+      sort_order: Number(data.sort_order) || 0
+    };
+    if (data.id) {
+      const { error } = await this.sb.from("offers").update(payload).eq("id", data.id);
+      if (error) throw error;
+    } else {
+      const { error } = await this.sb.from("offers").insert(payload);
+      if (error) throw error;
+    }
+  }
+  async deleteOffer(id) {
+    const { error } = await this.sb.from("offers").delete().eq("id", id);
+    if (error) throw error;
+  }
+
   async uploadImage(file) {
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace("jpeg", "jpg");
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;

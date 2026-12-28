@@ -476,6 +476,50 @@ from (values
 join public.stores s on s.slug = v.slug
 where not exists (select 1 from public.products p where p.store_id = s.id and p.title = v.title);
 
+
+-- ============================================================================
+-- عروض الشركاء (بتظهر في الصفحة الرئيسية بس)
+-- ============================================================================
+create table if not exists public.offers (
+  id            uuid primary key default gen_random_uuid(),
+  store_id      uuid not null references public.stores(id) on delete cascade,
+  title         text not null,
+  title_en      text,
+  discount_type text not null default 'percent' check (discount_type in ('percent','amount')),
+  discount_value numeric(10,2) not null default 0,
+  target_type   text not null default 'category' check (target_type in ('category','products')),
+  category_slug text,
+  product_ids   uuid[] not null default '{}',
+  is_active     boolean not null default true,
+  sort_order    int not null default 0,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
+create index if not exists offers_store_idx  on public.offers (store_id);
+create index if not exists offers_active_idx on public.offers (is_active, sort_order);
+
+drop trigger if exists offers_touch on public.offers;
+create trigger offers_touch before update on public.offers for each row execute function public.touch_updated_at();
+
+alter table public.offers enable row level security;
+
+drop policy if exists offers_read on public.offers;
+create policy offers_read on public.offers for select using (is_active = true or public.is_admin());
+
+drop policy if exists offers_admin on public.offers;
+create policy offers_admin on public.offers for all using (public.is_admin()) with check (public.is_admin());
+
+insert into public.offers (store_id, title, title_en, discount_type, discount_value, target_type, category_slug, is_active, sort_order)
+select s.id, v.title, v.title_en, v.dtype, v.dvalue, v.ttype, v.cat, true, v.ord
+from (values
+  ('nour',   'خصم 20% على فساتين السواريه', '20% off evening gowns',      'percent',  20::numeric, 'category', 'dresses', 1),
+  ('khatwa', '150 ج.م خصم على أي حذاء',      'EGP 150 off any pair of shoes','amount', 150::numeric, 'category', 'shoes',   2),
+  ('street-lab', '10% على أول طلب من ستريت لاب', '10% off your first Street Lab order', 'percent', 10::numeric, 'category', 'shirts', 3)
+) as v(slug, title, title_en, dtype, dvalue, ttype, cat, ord)
+join public.stores s on s.slug = v.slug
+where not exists (select 1 from public.offers o where o.store_id = s.id and o.title = v.title);
+
 -- ============================================================================
 -- خلاصة: بعد تشغيل الملف ده
 --   1) اعمل حساب من صفحة admin.html (Sign up) — أول حساب بيبقى أدمن تلقائيًا

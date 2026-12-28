@@ -14,7 +14,6 @@ const NAV = [
     ] },
   { key: "stands", href: "stands.html", ar: "الشركاء", en: "Stands" },
   { key: "areas", href: "areas.html", ar: "المناطق", en: "Areas" },
-  { key: "offers", href: "offers.html", ar: "العروض", en: "Offers" }
 ];
 
 export function mountLayout(active = "") {
@@ -51,7 +50,6 @@ export function mountLayout(active = "") {
   bottom.innerHTML = `
     <a href="index.html" data-nav="home">${icons.home}<span>${T("الرئيسية", "Home")}</span></a>
     <a href="stands.html" data-nav="stands">${icons.store}<span>${T("الشركاء", "Stands")}</span></a>
-    <a href="offers.html" data-nav="offers">${icons.tag}<span>${T("العروض", "Offers")}</span></a>
     <a href="cart.html" data-nav="cart">${icons.cart}<span>${T("السلة", "Cart")}</span><span class="dot hidden" data-cart-dot></span></a>`;
 
   const footer = document.createElement("footer");
@@ -65,7 +63,6 @@ export function mountLayout(active = "") {
       <div>
         <h4>Shop</h4>
         <a href="products.html">${T("كل المنتجات", "All products")}</a>
-        <a href="offers.html">${T("العروض والخصومات", "Offers & discounts")}</a>
         <a href="stands.html">${T("دليل الشركاء", "Stands A–Z")}</a>
         <a href="areas.html">${T("تسوق بالمنطقة", "Shop by area")}</a>
       </div>

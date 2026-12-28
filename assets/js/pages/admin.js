@@ -73,6 +73,7 @@ function renderShell() {
     <aside class="admin-side" id="side">
       <button class="admin-nav-item" data-tab="overview">${icons.home} ${T("نظرة عامة", "Overview")}</button>
       <button class="admin-nav-item" data-tab="stores">${icons.store} ${T("الشركاء", "Stands")}</button>
+      <button class="admin-nav-item" data-tab="offers">${icons.tag} ${T("العروض", "Offers")}</button>
       <button class="admin-nav-item" data-tab="areas">${icons.pin} ${T("المناطق", "Areas")}</button>
       <button class="admin-nav-item" data-tab="products">${icons.tag} ${T("المنتجات", "Products")}</button>
       <button class="admin-nav-item" data-tab="orders">${icons.box} ${T("الطلبات", "Orders")} <span class="count" id="newCount"></span></button>
@@ -97,6 +98,7 @@ async function setTab(tab) {
   try {
     if (tab === "overview") await renderOverview();
     if (tab === "stores") await renderStores();
+    if (tab === "offers") await renderOffers();
     if (tab === "areas") await renderAreas();
     if (tab === "products") await renderProducts();
     if (tab === "orders") await renderOrders();
@@ -509,6 +511,120 @@ function openProductForm(product) {
   });
 }
 
+
+/* ------------------------------------------------------------------ العروض */
+async function renderOffers() {
+  if (!state.stores.length) state.stores = await db.stores({ includeInactive: true });
+  if (!state.categories) state.categories = await db.categories();
+  const offers = await db.offers({ includeInactive: true });
+  state.offers = offers;
+  const storeName = (id) => {
+    const st = state.stores.find((x) => x.id === id) || {};
+    return !isAr && st.name_en ? st.name_en : (st.name || "—");
+  };
+  const targetOf = (o) => {
+    if (o.target_type === "products" && (o.product_ids || []).length) return T(`${o.product_ids.length} منتج محدد`, `${o.product_ids.length} selected products`);
+    const c = (state.categories || []).find((x) => x.slug === o.category_slug);
+    return c ? nm(c) : T("كل منتجات الشريك", "Everything from this partner");
+  };
+  $("#main").innerHTML = `
+    <div class="panel-head">
+      <div><h2>${T("العروض", "Offers")} (${offers.length})</h2>
+        <p class="muted small">${T("العروض بتظهر في الصفحة الرئيسية بس.", "Offers show on the home page only.")}</p></div>
+      <div class="panel-tools"><button class="btn btn-sm" data-add-offer>${icons.plus} ${T("عرض جديد", "New offer")}</button></div>
+    </div>
+    ${offers.length ? `<div class="table-wrap"><table class="table">
+      <thead><tr><th>${T("العرض", "Offer")}</th><th>${T("الشريك", "Stand")}</th><th>${T("الخصم", "Discount")}</th><th>${T("بينطبق على", "Applies to")}</th><th>${T("الحالة", "Status")}</th><th></th></tr></thead>
+      <tbody>${offers.map((o) => `<tr>
+        <td><div class="t"><div class="n">${esc(!isAr && o.title_en ? o.title_en : o.title)}</div></div></td>
+        <td class="small">${esc(storeName(o.store_id))}</td>
+        <td class="bold nowrap">${o.discount_type === "percent" ? esc(String(o.discount_value)) + "%" : money(o.discount_value)}</td>
+        <td class="small">${esc(targetOf(o))}</td>
+        <td>${o.is_active !== false ? `<span class="badge badge-delivered">${T("ظاهر", "Live")}</span>` : `<span class="badge">${T("مخفي", "Hidden")}</span>`}</td>
+        <td><div class="row-actions">
+          <button class="icon-btn" style="width:34px;height:34px" title="${T("تعديل", "Edit")}" data-edit-offer="${esc(o.id)}">${icons.edit}</button>
+          <button class="icon-btn" style="width:34px;height:34px;color:var(--red)" title="${T("حذف", "Delete")}" data-del-offer="${esc(o.id)}">${icons.trash}</button>
+        </div></td>
+      </tr>`).join("")}</tbody></table></div>`
+      : emptyState(T("لسه مفيش عروض", "No offers yet"), T("اضغط «عرض جديد» وضيف أول عرض", "Add your first offer"))}
+  `;
+  $$("#main [data-add-offer]").forEach((b) => b.addEventListener("click", () => openOfferForm()));
+  $$("#main [data-edit-offer]").forEach((b) => b.addEventListener("click", () => openOfferForm(offers.find((o) => o.id === b.dataset.editOffer))));
+  $$("#main [data-del-offer]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm(T("هتحذف العرض ده؟", "Delete this offer?"))) return;
+    await db.deleteOffer(b.dataset.delOffer);
+    toast(T("العرض اتحذف", "Offer deleted"), "ok");
+    setTab("offers");
+  }));
+}
+
+async function openOfferForm(offer) {
+  if (!state.stores.length) state.stores = await db.stores({ includeInactive: true });
+  if (!state.categories) state.categories = await db.categories();
+  const allProducts = state.products.length ? state.products : await db.products({ includeInactive: true });
+  const o = offer || {
+    store_id: (state.stores[0] || {}).id, title: "", title_en: "", discount_type: "percent", discount_value: 10,
+    target_type: "category", category_slug: (state.categories[0] || {}).slug, product_ids: [], is_active: true
+  };
+  const { close } = openModal({
+    title: offer ? T("تعديل العرض", "Edit offer") : T("عرض جديد", "New offer"),
+    body: `
+      <div class="form-grid">
+        <div class="field"><label>${T("الشريك *", "Stand *")}</label>
+          <select class="select" id="o_store">${state.stores.map((st) => `<option value="${esc(st.id)}" ${st.id === o.store_id ? "selected" : ""}>${esc(!isAr && st.name_en ? st.name_en : st.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>${T("نص العرض *", "Offer text *")}</label><input class="input" id="o_title" value="${esc(o.title)}" placeholder="${T("مثال: خصم 20% على الفساتين", "e.g. 20% off dresses")}"></div>
+        <div class="field"><label>${T("النص بالإنجليزي", "English text")}</label><input class="input" id="o_title_en" value="${esc(o.title_en || "")}" dir="ltr" style="text-align:left" placeholder="20% off dresses"></div>
+        <div class="form-grid two">
+          <div class="field"><label>${T("نوع الخصم", "Discount type")}</label>
+            <select class="select" id="o_dtype">
+              <option value="percent" ${o.discount_type === "percent" ? "selected" : ""}>${T("نسبة %", "Percent %")}</option>
+              <option value="amount" ${o.discount_type === "amount" ? "selected" : ""}>${T("مبلغ ثابت", "Fixed amount")}</option>
+            </select></div>
+          <div class="field"><label>${T("قيمة الخصم *", "Discount value *")}</label><input class="input" id="o_dvalue" type="number" min="0" step="1" value="${esc(String(o.discount_value ?? ""))}" inputmode="numeric"></div>
+        </div>
+        <div class="field"><label>${T("بينطبق على", "Applies to")}</label>
+          <select class="select" id="o_target">
+            <option value="category" ${o.target_type !== "products" ? "selected" : ""}>${T("قسم كامل", "A whole category")}</option>
+            <option value="products" ${o.target_type === "products" ? "selected" : ""}>${T("منتجات محددة", "Specific products")}</option>
+          </select></div>
+        <div class="field" id="o_cat_wrap"><label>${T("القسم", "Category")}</label>
+          <select class="select" id="o_cat">${state.categories.map((c) => `<option value="${esc(c.slug)}" ${c.slug === o.category_slug ? "selected" : ""}>${esc(nm(c))}</option>`).join("")}</select></div>
+        <div class="field" id="o_prod_wrap" style="display:none"><label>${T("المنتجات (اختار واحد أو أكتر)", "Products (pick one or more)")}</label>
+          <select class="select" id="o_products" multiple size="6">${allProducts.map((p) => `<option value="${esc(p.id)}" ${(o.product_ids || []).includes(p.id) ? "selected" : ""}>${esc(!isAr && p.title_en ? p.title_en : p.title)}</option>`).join("")}</select></div>
+        <label class="row small" style="gap:8px"><input type="checkbox" id="o_active" ${o.is_active !== false ? "checked" : ""}> ${T("ظاهر في الصفحة الرئيسية", "Show on the home page")}</label>
+      </div>`,
+    footer: `<button class="btn btn-outline" data-cancel>${T("إلغاء", "Cancel")}</button><button class="btn" id="saveOffer">${T("حفظ", "Save")}</button>`
+  });
+  const syncTarget = () => {
+    const isProd = $("#o_target").value === "products";
+    $("#o_cat_wrap").style.display = isProd ? "none" : "";
+    $("#o_prod_wrap").style.display = isProd ? "" : "none";
+  };
+  $("#o_target").addEventListener("change", syncTarget);
+  syncTarget();
+  $("[data-cancel]").addEventListener("click", close);
+  $("#saveOffer").addEventListener("click", async () => {
+    const title = $("#o_title").value.trim();
+    const value = Number($("#o_dvalue").value);
+    if (!title) { toast(T("اكتب نص العرض", "Enter the offer text"), "err"); return; }
+    if (!value || value <= 0) { toast(T("اكتب قيمة الخصم", "Enter the discount value"), "err"); return; }
+    const target = $("#o_target").value;
+    const data = {
+      id: o.id, store_id: $("#o_store").value, title, title_en: $("#o_title_en").value.trim(),
+      discount_type: $("#o_dtype").value, discount_value: value,
+      target_type: target,
+      category_slug: target === "category" ? $("#o_cat").value : null,
+      product_ids: target === "products" ? [...$("#o_products").selectedOptions].map((x) => x.value) : [],
+      is_active: $("#o_active").checked, sort_order: o.sort_order || 0
+    };
+    try {
+      await db.saveOffer(data);
+      toast(T("العرض اتحفظ", "Offer saved"), "ok");
+      close();
+      setTab("offers");
+    } catch (err) { toast(T("مشكلة", "Error") + ": " + err.message, "err"); }
+  });
+}
 
 /* ----------------------------------------------------------------- المناطق */
 async function renderAreas() {

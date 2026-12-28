@@ -2,7 +2,7 @@ import { db, AUDIENCES } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { T, isAr } from "../i18n.js";
 import { productCard, storeCard, areaCard, bindQuickAdd } from "../cards.js";
-import { $, $$, esc, emptyState, icons } from "../util.js";
+import { $, $$, esc, emptyState, icons, money } from "../util.js";
 
 mountLayout("home");
 
@@ -16,7 +16,7 @@ $("#heroSearch").addEventListener("submit", (e) => {
   try {
     const [cats, areas, stores, featured, offers, all] = await Promise.all([
       db.categories(), db.areas(), db.stores({}), db.products({ limit: 8 }),
-      db.products({ offersOnly: true, sort: "discount", limit: 4 }), db.products({})
+      db.offers(), db.products({})
     ]);
 
     $("#audGrid").innerHTML = AUDIENCES.map((a) => `
@@ -43,8 +43,24 @@ $("#heroSearch").addEventListener("submit", (e) => {
 
     if (offers.length) {
       $("#offersSection").style.display = "";
-      $("#offersGrid").innerHTML = offers.map(productCard).join("");
-      bindQuickAdd($("#offersGrid"), offers);
+      $("#offersGrid").innerHTML = offers.map((o) => {
+        const storeName = !isAr && o.store_name_en ? o.store_name_en : (o.store_name || "");
+        const title = !isAr && o.title_en ? o.title_en : o.title;
+        const cat = (cats.find((c) => c.slug === o.category_slug) || {});
+        const applies = o.target_type === "products" && (o.product_ids || []).length
+          ? T(`${o.product_ids.length} منتج محدد`, `${o.product_ids.length} selected products`)
+          : (cat.slug ? T(cat.name_ar, cat.name_en || cat.name_ar) : T("كل منتجات الشريك", "Everything from this partner"));
+        const badge = o.discount_type === "percent" ? `${o.discount_value}%` : `${money(o.discount_value)}`;
+        const href = o.target_type === "category" && o.category_slug
+          ? `products.html?cat=${encodeURIComponent(o.category_slug)}`
+          : `store.html?slug=${encodeURIComponent(o.store_slug || "")}`;
+        return `<a class="offer-card" href="${href}">
+          <span class="offer-badge">${esc(badge)}</span>
+          <span class="offer-store">${esc(storeName)}</span>
+          <span class="offer-title">${esc(title)}</span>
+          <span class="offer-applies">${esc(applies)}</span>
+        </a>`;
+      }).join("");
     }
 
     $("#areaGrid").innerHTML = areas.slice(0, 6).map(areaCard).join("");
