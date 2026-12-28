@@ -2,12 +2,13 @@
    لوحة تحكم الإدارة: المتاجر · المنتجات · الطلبات
    ========================================================================== */
 import { db, MODE, CATS } from "../db.js";
-import { T, initI18n } from "../i18n.js";
+import { T, isAr, initI18n } from "../i18n.js";
 import {
   $, $$, esc, money, toast, icons, statusBadge, STATUS_LABEL,
-  fmtDate, emptyState, CFG, colorHex
+  fmtDate, emptyState, CFG, colorHex, cityLabel, itemTitle, colorLabel, sizeLabel
 } from "../util.js";
 
+const nm = (o) => (!o ? "" : (!isAr && o.name_en ? o.name_en : (o.name_ar || o.name_en || "")));
 const app = $("#app");
 const state = { user: null, tab: "overview", stores: [], products: [], orders: [] };
 
@@ -133,12 +134,12 @@ async function renderOverview() {
         <button class="btn btn-outline btn-sm" data-go="orders">${T("كل الطلبات", "All orders")}</button>
       </div>
       ${latest.length ? `<div class="table-wrap"><table class="table">
-        <thead><tr><th>الطلب</th><th>العميل</th><th>المتجر</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+        <thead><tr><th>${T("الطلب", "Order")}</th><th>${T("العميل", "Customer")}</th><th>${T("المتجر", "Stand")}</th><th>${T("الإجمالي", "Total")}</th><th>${T("الحالة", "Status")}</th><th>${T("التاريخ", "Date")}</th></tr></thead>
         <tbody>
           ${latest.map((o) => `<tr style="cursor:pointer" data-order="${esc(o.id)}">
             <td class="bold" dir="ltr" style="text-align:start">${esc(o.order_number)}</td>
             <td>${esc(o.customer_name)}<div class="tiny muted" dir="ltr" style="text-align:start">${esc(o.customer_phone)}</div></td>
-            <td class="small">${esc(o.store_name || "")}</td>
+            <td class="small">${esc((!isAr && o.store_name_en) ? o.store_name_en : (o.store_name || ""))}</td>
             <td class="bold nowrap">${money(o.total)}</td>
             <td>${statusBadge(o.status)}</td>
             <td class="small muted nowrap">${esc(fmtDate(o.created_at))}</td>
@@ -187,14 +188,14 @@ async function renderStores() {
         <tbody>
         ${state.stores.map((s) => `<tr>
           <td><div class="cell-main"><img src="${esc(s.logo_url || s.cover_url || "")}" alt="">
-            <div class="t"><div class="n">${esc(s.name)}</div><div class="s" dir="ltr">/${esc(s.slug)}</div></div></div></td>
+            <div class="t"><div class="n">${esc(!isAr && s.name_en ? s.name_en : s.name)}</div><div class="s" dir="ltr">/${esc(s.slug)}</div></div></div></td>
           <td class="small">${esc([s.area, s.city].filter(Boolean).join(" · "))}</td>
           <td class="small">${counts[s.id] || 0}</td>
           <td>${s.is_active ? `<span class="badge badge-delivered">${T("ظاهر", "Live")}</span>` : `<span class="badge">${T("مخفي", "Hidden")}</span>`}</td>
           <td><div class="row-actions">
-            <button class="icon-btn" style="width:34px;height:34px" title="تعديل" data-edit-store="${esc(s.id)}">${icons.edit}</button>
-            <button class="icon-btn" style="width:34px;height:34px" title="${s.is_active ? "إخفاء" : "إظهار"}" data-toggle-store="${esc(s.id)}">${icons.filter}</button>
-            <button class="icon-btn" style="width:34px;height:34px;color:var(--red)" title="حذف" data-del-store="${esc(s.id)}">${icons.trash}</button>
+            <button class="icon-btn" style="width:34px;height:34px" title="${T("تعديل", "Edit")}" data-edit-store="${esc(s.id)}">${icons.edit}</button>
+            <button class="icon-btn" style="width:34px;height:34px" title="${s.is_active ? T("إخفاء", "Hide") : T("إظهار", "Show")}" data-toggle-store="${esc(s.id)}">${icons.filter}</button>
+            <button class="icon-btn" style="width:34px;height:34px;color:var(--red)" title="${T("حذف", "Delete")}" data-del-store="${esc(s.id)}">${icons.trash}</button>
           </div></td>
         </tr>`).join("")}
         </tbody></table></div>` : emptyState(T("لسه مفيش متاجر", "No stands yet"), T("اضغط «متجر جديد» وابدأ", "Add your first stand"))}
@@ -230,7 +231,7 @@ function openStoreForm(store) {
           <div class="field"><label>${T("الرابط (slug)", "Slug")}</label><input class="input" id="f_slug" value="${esc(s.slug)}" dir="ltr" style="text-align:left" placeholder="nour"><div class="field-hint">store.html?slug=…</div></div>
         </div>
         <div class="form-grid two">
-          <div class="field"><label>${T("المنطقة", "Area")}</label><select class="select" id="f_area_slug">${(state.areas || []).map((a) => `<option value="${esc(a.slug)}" ${a.slug === s.area_slug ? "selected" : ""}>${esc(a.name_ar)} — ${esc(a.city || "")}</option>`).join("")}</select></div>
+          <div class="field"><label>${T("المنطقة", "Area")}</label><select class="select" id="f_area_slug">${(state.areas || []).map((a) => `<option value="${esc(a.slug)}" ${a.slug === s.area_slug ? "selected" : ""}>${esc(nm(a))} — ${esc(cityLabel(a.city) || a.city || "")}</option>`).join("")}</select></div>
           <div class="field"><label>${T("المحافظة", "Governorate")}</label><input class="input" id="f_city" value="${esc(s.city || "")}" placeholder="القاهرة"></div>
         </div>
         <div class="form-grid two">
@@ -304,7 +305,7 @@ async function renderProducts() {
         <div class="panel-tools">
           <select class="select" id="storeFilter">
             <option value="">${T("كل المتاجر", "All stands")}</option>
-            ${state.stores.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}
+            ${state.stores.map((s) => `<option value="${esc(s.id)}">${esc(!isAr && s.name_en ? s.name_en : s.name)}</option>`).join("")}
           </select>
           <div class="search-wrap"><input class="search-field" id="pSearch" placeholder="${T("دور على منتج…", "Search products…")}"></div>
           <button class="btn btn-sm" data-add-product>${icons.plus} ${T("منتج جديد", "New product")}</button>
@@ -324,16 +325,16 @@ async function renderProducts() {
       <tbody>
       ${list.map((p) => `<tr>
         <td><div class="cell-main"><img src="${esc(p.image_url || "")}" alt="">
-          <div class="t"><div class="n">${esc(p.title)}</div><div class="s">${(p.colors || []).slice(0, 3).join(" · ")}</div></div></div></td>
-        <td class="small">${esc(p.store_name || (state.stores.find((s) => s.id === p.store_id) || {}).name || "")}</td>
-        <td class="small">${esc((CATS.find((c) => c.slug === p.category_slug) || {}).name_ar || "—")}</td>
+          <div class="t"><div class="n">${esc(!isAr && p.title_en ? p.title_en : p.title)}</div><div class="s">${esc((p.colors || []).slice(0, 3).map(colorLabel).join(" · "))}</div></div></div></td>
+        <td class="small">${esc(!isAr ? (p.store_name_en || (state.stores.find((s) => s.id === p.store_id) || {}).name_en || p.store_name || "") : (p.store_name || (state.stores.find((s) => s.id === p.store_id) || {}).name || ""))}</td>
+        <td class="small">${esc(nm(CATS.find((c) => c.slug === p.category_slug)) || "—")}</td>
         <td class="bold nowrap">${money(p.price)}</td>
-        <td class="small">${esc((p.sizes || []).join(" · "))}</td>
+        <td class="small">${esc((p.sizes || []).map(sizeLabel).join(" · "))}</td>
         <td>${p.is_active === false ? `<span class="badge">${T("مخفي", "Hidden")}</span>` : `<span class="badge badge-delivered">${T("ظاهر", "Live")}</span>`}</td>
         <td><div class="row-actions">
-          <button class="icon-btn" style="width:34px;height:34px" title="تعديل" data-edit-p="${esc(p.id)}">${icons.edit}</button>
-          <button class="icon-btn" style="width:34px;height:34px" title="${p.is_active === false ? "إظهار" : "إخفاء"}" data-toggle-p="${esc(p.id)}">${icons.filter}</button>
-          <button class="icon-btn" style="width:34px;height:34px;color:var(--red)" title="حذف" data-del-p="${esc(p.id)}">${icons.trash}</button>
+          <button class="icon-btn" style="width:34px;height:34px" title="${T("تعديل", "Edit")}" data-edit-p="${esc(p.id)}">${icons.edit}</button>
+          <button class="icon-btn" style="width:34px;height:34px" title="${p.is_active === false ? T("إظهار", "Show") : T("إخفاء", "Hide")}" data-toggle-p="${esc(p.id)}">${icons.filter}</button>
+          <button class="icon-btn" style="width:34px;height:34px;color:var(--red)" title="${T("حذف", "Delete")}" data-del-p="${esc(p.id)}">${icons.trash}</button>
         </div></td>
       </tr>`).join("")}
       </tbody></table></div>` : emptyState(T("مفيش منتجات مطابقة", "No matching products"), T("جرّب تغير الفلتر أو تضيف منتج جديد", "Change the filter or add a product"));
@@ -378,10 +379,10 @@ function openProductForm(product) {
       <div class="form-grid">
         <div class="form-grid two">
           <div class="field"><label>${T("المتجر *", "Stand *")}</label>
-            <select class="select" id="p_store">${state.stores.map((s) => `<option value="${esc(s.id)}" ${s.id === p.store_id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
+            <select class="select" id="p_store">${state.stores.map((s) => `<option value="${esc(s.id)}" ${s.id === p.store_id ? "selected" : ""}>${esc(!isAr && s.name_en ? s.name_en : s.name)}</option>`).join("")}</select>
           </div>
           <div class="field"><label>${T("القسم", "Category")}</label>
-            <select class="select" id="p_cat">${CATS.map((c) => `<option value="${esc(c.slug)}" ${c.slug === p.category_slug ? "selected" : ""}>${esc(c.name_ar)}</option>`).join("")}</select>
+            <select class="select" id="p_cat">${CATS.map((c) => `<option value="${esc(c.slug)}" ${c.slug === p.category_slug ? "selected" : ""}>${esc(nm(c))}</option>`).join("")}</select>
           </div>
         </div>
         <div class="field"><label>${T("اسم المنتج *", "Product name *")}</label><input class="input" id="p_title" value="${esc(p.title)}" placeholder="${T("مثال: فستان سواريه أسود", "e.g. Black satin dress")}"></div>
@@ -492,13 +493,13 @@ async function renderAreas() {
         <thead><tr><th>${T("المنطقة", "Area")}</th><th>${T("المحافظة", "Governorate")}</th><th>${T("الستاندات", "Stands")}</th><th>${T("الحالة", "Status")}</th><th></th></tr></thead>
         <tbody>${areas.map((a) => `<tr>
           <td><div class="cell-main"><img src="${esc(a.image_url || "")}" alt="">
-            <div class="t"><div class="n">${esc(a.name_ar)}</div><div class="s" dir="ltr">${esc(a.name_en || a.slug)}</div></div></div></td>
-          <td class="small">${esc(a.city || "")}</td>
+            <div class="t"><div class="n">${esc(nm(a))}</div><div class="s" dir="ltr">${esc(a.name_en || a.slug)}</div></div></div></td>
+          <td class="small">${esc(cityLabel(a.city) || "")}</td>
           <td class="small">${counts[a.slug] || 0}</td>
           <td>${a.status === "active" ? `<span class="badge badge-delivered">${T("متاحة", "Active")}</span>` : `<span class="badge">${T("قريبًا", "Soon")}</span>`}</td>
           <td><div class="row-actions">
-            <button class="icon-btn" style="width:34px;height:34px" title="تعديل" data-edit-area="${esc(a.id)}">${icons.edit}</button>
-            <button class="icon-btn" style="width:34px;height:34px;color:var(--red)" title="حذف" data-del-area="${esc(a.id)}">${icons.trash}</button>
+            <button class="icon-btn" style="width:34px;height:34px" title="${T("تعديل", "Edit")}" data-edit-area="${esc(a.id)}">${icons.edit}</button>
+            <button class="icon-btn" style="width:34px;height:34px;color:var(--red)" title="${T("حذف", "Delete")}" data-del-area="${esc(a.id)}">${icons.trash}</button>
           </div></td>
         </tr>`).join("")}</tbody></table></div>` : emptyState(T("لسه مفيش مناطق", "No areas yet"), T("أضف منطقة زي مدينة نصر أو المعادي", "Add an area like Nasr City or Maadi"))}
     </div>`;
@@ -595,7 +596,7 @@ async function renderOrders() {
       <tbody>${list.map((o) => `<tr>
         <td class="bold" dir="ltr" style="text-align:start">${esc(o.order_number)}<div class="tiny muted" style="text-align:start">${esc(fmtDate(o.created_at))}</div></td>
         <td>${esc(o.customer_name)}<div class="tiny muted" dir="ltr" style="text-align:start">${esc(o.customer_phone)}</div></td>
-        <td class="small">${esc(o.store_name || "")}</td>
+        <td class="small">${esc((!isAr && o.store_name_en) ? o.store_name_en : (o.store_name || ""))}</td>
         <td class="small">${(o.items || []).length} ${T("قطعة", "pcs")}</td>
         <td class="bold nowrap">${money(o.total)}</td>
         <td>${statusBadge(o.status)}</td>
@@ -629,7 +630,7 @@ function openOrder(id) {
       <div style="display:grid;gap:8px">
         ${(o.items || []).map((i) => `<div class="mini-item">
           <img src="${esc(i.image_url || "")}" alt="">
-          <div class="t"><div>${esc(i.title)}</div><div class="tiny muted">${esc([i.size, i.color].filter(Boolean).join(" · "))} · ${i.qty} ${T("قطعة", "pcs")}</div></div>
+          <div class="t"><div>${esc(itemTitle(i))}</div><div class="tiny muted">${esc([sizeLabel(i.size), colorLabel(i.color)].filter(Boolean).join(" · "))} · ${i.qty} ${T("قطعة", "pcs")}</div></div>
           <div class="small bold nowrap">${money(i.price * i.qty)}</div>
         </div>`).join("")}
       </div>

@@ -1,8 +1,8 @@
-import { T } from "../i18n.js";
+import { T, isAr } from "../i18n.js";
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
-import { productCard, bindQuickAdd } from "../cards.js";
-import { $, $$, esc, money, cart, toast, param, emptyState, colorHex, icons, sizeLabel } from "../util.js";
+import { productCard, bindQuickAdd, pTitle, pDesc } from "../cards.js";
+import { $, $$, esc, money, cart, toast, param, emptyState, colorHex, icons, sizeLabel, colorLabel } from "../util.js";
 
 mountLayout("");
 
@@ -24,7 +24,7 @@ function renderPdp(p) {
     </div>
     <div class="pdp">
       <div>
-        <a class="small muted" href="store.html?slug=${encodeURIComponent(p.store_slug || "")}">${esc(p.store_name || "")}</a>
+        <a class="small muted" href="store.html?slug=${encodeURIComponent(p.store_slug || "")}">${esc(!isAr && p.store_name_en ? p.store_name_en : (p.store_name || ""))}</a>
         <h1 style="margin-top:4px">${esc(pTitle(p))}</h1>
       </div>
       <div class="price-line">
@@ -40,9 +40,9 @@ function renderPdp(p) {
       </div>` : ""}
       ${(p.colors || []).length ? `
       <div>
-        <div class="option-label"><span>${T("اللون", "Colour")}</span><span class="muted" id="colorHint">${esc(p.colors[0])}</span></div>
+        <div class="option-label"><span>${T("اللون", "Colour")}</span><span class="muted" id="colorHint">${esc(colorLabel(p.colors[0]))}</span></div>
         <div class="color-picker" id="colorPicker">
-          ${p.colors.map((c, i) => `<button class="color-opt ${i === 0 ? "active" : ""}" data-color="${esc(c)}" type="button"><span class="swatch" style="background:${colorHex(c)}"></span>${esc(c)}</button>`).join("")}
+          ${p.colors.map((c, i) => `<button class="color-opt ${i === 0 ? "active" : ""}" data-color="${esc(c)}" type="button"><span class="swatch" style="background:${colorHex(c)}"></span>${esc(colorLabel(c))}</button>`).join("")}
         </div>
       </div>` : ""}
       <div class="row">
@@ -74,7 +74,7 @@ function renderPdp(p) {
   $$("#colorPicker .color-opt").forEach((b) => b.addEventListener("click", () => {
     chosen.color = b.dataset.color;
     $$("#colorPicker .color-opt").forEach((x) => x.classList.toggle("active", x === b));
-    $("#colorHint").textContent = chosen.color;
+    $("#colorHint").textContent = colorLabel(chosen.color);
   }));
   $$("[data-q]").forEach((b) => b.addEventListener("click", () => {
     chosen.qty = Math.max(1, chosen.qty + Number(b.dataset.q));

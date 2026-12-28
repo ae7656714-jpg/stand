@@ -85,9 +85,11 @@ async function render() {
 }
 
 (async function init() {
-  [cats, areas, stores] = await Promise.all([db.categories(), db.areas(), db.stores({})]);
+  const [allCats, allAreas, allStores, allProducts] = await Promise.all([db.categories(), db.areas(), db.stores({}), db.products({})]);
+  const present = new Set(allProducts.map((p) => p.category_slug));
+  cats = allCats.filter((c) => present.has(c.slug)); areas = allAreas; stores = allStores;
   $("#fArea").innerHTML = `<option value="">${T("كل المناطق", "All areas")}</option>` + areas.map((a) => `<option value="${esc(a.slug)}">${esc(isAr ? a.name_ar : (a.name_en || a.name_ar))}</option>`).join("");
-  $("#fStore").innerHTML = `<option value="">${T("كل المتاجر", "All stands")}</option>` + stores.map((s) => `<option value="${esc(s.slug)}">${esc(s.name)}</option>`).join("");
+  $("#fStore").innerHTML = `<option value="">${T("كل المتاجر", "All stands")}</option>` + stores.map((s) => `<option value="${esc(s.slug)}">${esc(!isAr && s.name_en ? s.name_en : s.name)}</option>`).join("");
   $("#sizeFilter").innerHTML = SIZES.map((s) => `<button data-size="${s}">${s}</button>`).join("");
   $$("#sizeFilter button").forEach((b) => b.addEventListener("click", () => {
     state.size = state.size === b.dataset.size ? "" : b.dataset.size;

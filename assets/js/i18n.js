@@ -28,6 +28,11 @@ export function initI18n() {
       el.textContent = v;
     }
   });
+  document.querySelectorAll("[data-aria-ar]").forEach((el) => {
+    el.setAttribute("aria-label", isAr ? el.dataset.ariaAr : (el.dataset.ariaEn || el.dataset.ariaAr));
+  });
+  const titleEl = document.querySelector("title[data-ar]");
+  if (titleEl) document.title = isAr ? titleEl.dataset.ar : (titleEl.dataset.en || titleEl.dataset.ar);
   document.querySelectorAll("[data-ar-ph]").forEach((el) => {
     el.placeholder = isAr ? el.dataset.arPh : (el.dataset.enPh || el.dataset.arPh);
   });

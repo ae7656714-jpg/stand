@@ -5,7 +5,8 @@ import { esc, money, cart, toast, icons, cityLabel, sizeLabel } from "./util.js"
 import { T } from "./i18n.js";
 import { disc } from "./db.js";
 import { isAr } from "./i18n.js";
-const pTitle = (p) => (!isAr && p.title_en) ? p.title_en : p.title;
+export const pTitle = (p) => (!isAr && p.title_en) ? p.title_en : p.title;
+export const pDesc = (p) => (!isAr && p.description_en) ? p.description_en : (p.description || "");
 const sName = (s) => (!isAr && s.name_en) ? s.name_en : s.name;
 
 export function productCard(p) {

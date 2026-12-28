@@ -1,7 +1,7 @@
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { T, isAr } from "../i18n.js";
-import { cart, money, esc, $, toast, icons, CFG } from "../util.js";
+import { cart, money, esc, $, toast, icons, CFG, itemTitle, sizeLabel, colorLabel } from "../util.js";
 import { whatsappOrderLink, sendEmailCopy } from "../notify.js";
 
 mountLayout("");
@@ -30,7 +30,7 @@ function renderSummary() {
           ${g.items.map((i) => `
             <div class="mini-item">
               <img src="${esc(i.image_url || "")}" alt="">
-              <div class="t"><div>${esc(i.title)}</div><div class="tiny muted">${esc([i.size, i.color].filter(Boolean).join(" · "))} · ${i.qty} ${T("قطعة", "pcs")}</div></div>
+              <div class="t"><div>${esc(itemTitle(i))}</div><div class="tiny muted">${esc([sizeLabel(i.size), colorLabel(i.color)].filter(Boolean).join(" · "))} · ${i.qty} ${T("قطعة", "pcs")}</div></div>
               <div class="small bold nowrap">${money(i.price * i.qty)}</div>
             </div>`).join("")}
         </div>`).join("")}

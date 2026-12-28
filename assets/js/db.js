@@ -134,13 +134,13 @@ class SupabaseDB {
   }
 
   async listOrders({ status = "", q = "" } = {}) {
-    let query = this.sb.from("orders").select("*, order_items(*), stores(name)").order("created_at", { ascending: false });
+    let query = this.sb.from("orders").select("*, order_items(*), stores(name, name_en)").order("created_at", { ascending: false });
     if (status) query = query.eq("status", status);
     const { data, error } = await query;
     if (error) throw error;
     const term = q.trim().toLowerCase();
     return (data || [])
-      .map((o) => ({ ...o, store_name: o.stores?.name, items: o.order_items || [] }))
+      .map((o) => ({ ...o, store_name: o.stores?.name, store_name_en: o.stores?.name_en, items: o.order_items || [] }))
       .filter((o) => !term || `${o.order_number} ${o.customer_name} ${o.customer_phone} ${o.store_name || ""}`.toLowerCase().includes(term));
   }
 

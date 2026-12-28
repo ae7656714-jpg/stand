@@ -1,6 +1,6 @@
 import { mountLayout } from "../layout.js";
 import { T } from "../i18n.js";
-import { money, esc, $, icons } from "../util.js";
+import { money, esc, $, icons, itemTitle, orderStore } from "../util.js";
 import { whatsappOrderLink } from "../notify.js";
 
 mountLayout("");
@@ -29,8 +29,8 @@ if (!payload) {
     <div class="card" style="text-align:start;padding:14px;background:var(--surface-2);border:0">
       ${payload.orders.map((o) => `
         <div style="display:grid;gap:6px;margin-bottom:10px">
-          <div class="tiny muted">${esc(o.store_name || "")}</div>
-          ${(o.items || []).map((i) => `<div class="row-between small"><span>${esc(i.title)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
+          <div class="tiny muted">${esc(orderStore(o))}</div>
+          ${(o.items || []).map((i) => `<div class="row-between small"><span>${esc(itemTitle(i))} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
         </div>`).join("")}
       <hr class="divider">
       <div class="row-between bold" style="margin-top:8px"><span>${T("الإجمالي", "Total")}</span><span>${money(payload.total)}</span></div>

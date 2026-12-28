@@ -22,16 +22,19 @@ export const fmtDate = (iso) => {
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d)) return "";
-  const loc = "ar-EG-u-nu-latn";
-  return d.toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" }) +
+  const loc = isAr ? "ar-EG-u-nu-latn" : "en-GB";
+  return d.toLocaleDateString(loc, { day: "numeric", month: isAr ? "long" : "short", year: "numeric" }) +
     " · " + d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" });
 };
+
+export const itemTitle = (i) => (!isAr && i && i.title_en) ? i.title_en : (i ? (i.title || "") : "");
+export const orderStore = (o) => (!isAr && o && o.store_name_en) ? o.store_name_en : (o ? (o.store_name || "") : "");
 
 export const fmtDateShort = (iso) => {
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d)) return "";
-  return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "2-digit", month: "2-digit" });
+  return d.toLocaleDateString(isAr ? "ar-EG-u-nu-latn" : "en-GB", { day: "2-digit", month: "2-digit" });
 };
 
 /* --------------------------------------------------------------- ألوان */
@@ -138,6 +141,8 @@ import { T, isAr } from "./i18n.js";
 
 const CITY_EN = { "القاهرة": "Cairo", "الجيزة": "Giza" };
 export const cityLabel = (c) => (isAr ? c : (CITY_EN[c] || c));
+const COLOR_EN = { "أبيض": "White", "أسود": "Black", "أحمر": "Red", "أزرق": "Blue", "أخضر": "Green", "أصفر": "Yellow", "بني": "Brown", "بيج": "Beige", "رمادي": "Grey", "رمادي غامق": "Dark grey", "كحلي": "Navy", "نبيتي": "Burgundy", "وردي": "Pink", "ذهبي": "Gold", "فضي": "Silver", "سماوي": "Sky blue", "متعدد": "Multi", "أزرق فاتح": "Light blue", "برتقالي": "Orange", "أرجواني": "Purple" };
+export const colorLabel = (x) => (isAr ? x : (COLOR_EN[x] || x));
 const SIZE_EN = { "مقاس واحد": "One size", "2-3 سنين": "2–3 yrs", "3-4 سنين": "3–4 yrs", "4-5 سنين": "4–5 yrs", "5-6 سنين": "5–6 yrs", "6-7 سنين": "6–7 yrs" };
 export const sizeLabel = (x) => (isAr ? x : (SIZE_EN[x] || x));
 

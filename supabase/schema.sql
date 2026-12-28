@@ -196,7 +196,8 @@ create table if not exists public.order_items (
   qty         int not null default 1 check (qty > 0),
   size        text,
   color       text,
-  image_url   text
+  image_url   text,
+  title_en    text
 );
 
 create index if not exists order_items_order_idx on public.order_items (order_id);
@@ -273,8 +274,8 @@ begin
 
     v_qty := greatest(1, coalesce((v_item->>'qty')::int, 1));
 
-    insert into public.order_items (order_id, product_id, title, price, qty, size, color, image_url)
-    values (v_order_id, v_product.id, v_product.title, v_product.price, v_qty,
+    insert into public.order_items (order_id, product_id, title, title_en, price, qty, size, color, image_url)
+    values (v_order_id, v_product.id, v_product.title, v_product.title_en, v_product.price, v_qty,
             v_item->>'size', v_item->>'color',
             coalesce(v_product.image_url, (v_product.images)[1]));
 
@@ -430,44 +431,49 @@ create policy "product images admin delete" on storage.objects
 -- ============================================================================
 insert into public.stores (name, name_en, slug, city, area, area_slug, description, phone, whatsapp, cover_url, logo_url, sort_order)
 values
-  ('ستريت لاب',    'STREET LAB',  'street-lab',  'القاهرة',    'وسط البلد',  'downtown',    'ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.', '01001112223', '01001112223', 'assets/img/products/p12.webp', 'assets/img/products/p14.webp', 1),
-  ('ستاند نور',    'NOUR STAND',  'nour',        'القاهرة',    'مدينة نصر',  'nasr-city',   'فساتين وسواريهات ومناسبات — قطع محدودة.',              '01001234567', '01001234567', 'assets/img/products/p01.webp', 'assets/img/products/p05.webp', 2),
-  ('بيت العبايات', 'ABAYA HOUSE', 'abaya-house', 'القاهرة',    'مصر الجديدة','heliopolis',  'عبايات خليجي وسادة وشغل يد — من S لـ 3XL.',             '01112345678', '01112345678', 'assets/img/products/p02.webp', 'assets/img/products/p03.webp', 3),
-  ('تريندز رجالي', 'TRENDZ',      'trendz',      'القاهرة',    'المعادي',    'maadi',       'قمصان وتيشيرتات رجالي بأسعار الجملة.',                  '01223456789', '01223456789', 'assets/img/products/p11.webp', 'assets/img/products/p13.webp', 4),
-  ('ذا فينتاج',    'THE VINTAGE', 'the-vintage', 'القاهرة',    'مصر الجديدة','heliopolis',  'قطع فينتاج مختارة — كل قطعة واحدة بس.',                 '01099887766', '01099887766', 'assets/img/products/p15.webp', 'assets/img/products/p09.webp', 5),
-  ('أزياء الصفا',  'ELSAFA',      'elsafa',      'القاهرة',    'المعادي',    'maadi',       'كاجوال بناتي — توبات وفساتين صيفي.',                    '01034567890', '01034567890', 'assets/img/products/p04.webp', 'assets/img/products/p08.webp', 6),
-  ('كيدز ستاند',   'KIDS STAND',  'kids-stand',  'الجيزة',     'الدقي',      'dokki',       'ملابس أطفال من سنة لـ 12 سنة.',                         '01145678901', '01145678901', 'assets/img/products/p07.webp', 'assets/img/products/p09.webp', 7),
-  ('خطوة ستاند',   'KHATWA',      'khatwa',      'القاهرة',    'المهندسين',  'mohandessin', 'أحذية وشنط ونظارات — ماركات محلية ومستوردة.',            '01256789012', '01256789012', 'assets/img/products/p17.webp', 'assets/img/products/p22.webp', 8)
+  ('ستريت لاب',    'STREET LAB',  'street-lab',  'القاهرة', 'وسط البلد',  'downtown',    'ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.', '01001112223', '01001112223', 'assets/img/products/p12.webp', 'assets/img/products/p14.webp', 1),
+  ('ستاند نور',    'NOUR STAND',  'nour',        'القاهرة', 'مدينة نصر',  'nasr-city',   'فساتين وسواريهات ومناسبات — قطع محدودة.',              '01001234567', '01001234567', 'assets/img/products/p01.webp', 'assets/img/products/p05.webp', 2),
+  ('تريندز رجالي', 'TRENDZ',      'trendz',      'القاهرة', 'المعادي',    'maadi',       'قمصان وتيشيرتات رجالي بأسعار الجملة.',                  '01223456789', '01223456789', 'assets/img/products/p11.webp', 'assets/img/products/p13.webp', 3),
+  ('ذا فينتاج',    'THE VINTAGE', 'the-vintage', 'القاهرة', 'مصر الجديدة','heliopolis',  'قطع فينتاج مختارة — كل قطعة واحدة بس.',                 '01099887766', '01099887766', 'assets/img/products/p10.webp', 'assets/img/products/p08.webp', 4),
+  ('أزياء الصفا',  'ELSAFA',      'elsafa',      'القاهرة', 'المعادي',    'maadi',       'فساتين كاجوال وسواريه بأسعار حلوة.',                    '01034567890', '01034567890', 'assets/img/products/p09.webp', 'assets/img/products/p05.webp', 5),
+  ('كيدز ستاند',   'KIDS STAND',  'kids-stand',  'الجيزة',  'الدقي',      'dokki',       'ملابس أطفال من سنة لـ 12 سنة.',                         '01145678901', '01145678901', 'assets/img/products/p06.webp', 'assets/img/products/p07.webp', 6),
+  ('خطوة ستاند',   'KHATWA',      'khatwa',      'القاهرة', 'المهندسين',  'mohandessin', 'أحذية وشنط ونظارات — ماركات محلية ومستوردة.',            '01256789012', '01256789012', 'assets/img/products/p17.webp', 'assets/img/products/p26.webp', 7)
 on conflict (slug) do nothing;
 
 insert into public.products (store_id, title, category_slug, price, compare_at_price, sizes, colors, image_url, images, stock, description, audience)
-select s.id, v.title, v.cat, v.price, v.compare, v.sizes, v.colors, v.img, array[v.img], 10, v.descr,
-       case when v.cat = 'accessories' or v.cat = 'bags' then 'accessories'
-            when s.slug in ('street-lab','trendz') then 'men'
-            when v.cat = 'kids' then 'kids'
-            else 'women' end
+select s.id, v.title, v.cat, v.price, v.compare, v.sizes, v.colors, v.img, array[v.img], 10, v.descr, v.audience
 from (values
-  ('street-lab',  'تيشيرت أوفرسايز أسود',   'tshirts',      450::numeric,  650::numeric, array['S','M','L','XL'],  array['أسود','أبيض'], 'assets/img/products/p12.webp', 'قطن ثقيل 240 جرام، قصة أوفرسايز.'),
-  ('street-lab',  'هودي رمادي',              'jackets',      620::numeric,  900::numeric, array['M','L','XL'],      array['رمادي','أسود'], 'assets/img/products/p09.webp', 'هودي بجيب كنجارو وقماش دافئ.'),
-  ('street-lab',  'جاكيت كاروهات',           'jackets',      850::numeric, 1100::numeric, array['M','L','XL'],      array['أحمر','كحلي'],  'assets/img/products/p11.webp', 'جاكيت شتوي بقماش بلايد.'),
-  ('street-lab',  'تيشيرت أبيض بيسك',        'tshirts',      320::numeric, null::numeric, array['S','M','L','XL'],  array['أبيض','أسود'],  'assets/img/products/p14.webp', 'تيشيرت بيسك قطن 100%.'),
-  ('nour',        'فستان سواريه بطبعات',   'dresses',     1450::numeric, 1800::numeric, array['S','M','L','XL'], array['أسود','نبيتي'], 'assets/img/products/p01.webp', 'فستان سواريه بقماش ستان ثقيل، مبطّن من الداخل.'),
-  ('nour',        'فستان كورسيه أسود',     'dresses',     1250::numeric, null::numeric, array['S','M','L'],      array['أسود','بني'],   'assets/img/products/p02.webp', 'كورسيه بتفاصيل جلد وشكير منفصل.'),
-  ('nour',        'فستان منقط أبيض',       'dresses',      780::numeric, null::numeric, array['M','L','XL'],     array['أبيض','بيج'],   'assets/img/products/p04.webp', 'فستان صيفي خفيف بمنقط، قماش قطن.'),
-  ('abaya-house', 'عباية سادة سوداء',      'abayas',       950::numeric, 1200::numeric, array['S','M','L','XL','2XL'], array['أسود'],   'assets/img/products/p02.webp', 'عباية سادة بقماش كريب ياباني.'),
-  ('abaya-house', 'عباية كلوش مطرزة',      'abayas',      1350::numeric, null::numeric, array['M','L','XL'],     array['أسود','كحلي'],  'assets/img/products/p01.webp', 'عباية كلوش بتطريز على الأكمام.'),
-  ('trendz',      'قميص كاروهات أزرق',     'shirts',       540::numeric,  650::numeric, array['M','L','XL','2XL'], array['أزرق','كحلي'], 'assets/img/products/p11.webp', 'قميص كاروهات قطن، مناسب للشغل واللبس اليومي.'),
-  ('trendz',      'قميص بلايد رجالي',      'shirts',       610::numeric,  720::numeric, array['M','L','XL'],     array['أحمر','رمادي'], 'assets/img/products/p13.webp', 'قميص بلايد بقماش دافئ.'),
-  ('trendz',      'تيشيرت أسود مطبوع',     'shirts',       290::numeric, null::numeric, array['M','L','XL'],     array['أسود'],         'assets/img/products/p12.webp', 'تيشيرت قطن 100% بطبعة أمامية.'),
-  ('elsafa',      'بلوزة فروك أزرق',       'tshirts',         450::numeric,  550::numeric, array['S','M','L'],      array['أزرق','أبيض'],  'assets/img/products/p06.webp', 'بلوزة فروك بأكمام قصيرة، قماش مطرز.'),
-  ('elsafa',      'فستان ترتان',           'dresses',      720::numeric, null::numeric, array['S','M','L'],      array['أحمر','أخضر'],  'assets/img/products/p10.webp', 'فستان ترتان بقصة واسعة من تحت.'),
-  ('kids-stand',  'فستان بناتي صيفي',      'kids',         390::numeric,  470::numeric, array['2-3 سنين','4-5 سنين','6-7 سنين'], array['وردي','أبيض'], 'assets/img/products/p07.webp', 'فستان قطن بناتي بأكمام كتف.'),
-  ('khatwa',      'كعب كلاسيك',            'shoes',        690::numeric,  850::numeric, array['36','37','38','39'], array['أسود','بيج'], 'assets/img/products/p17.webp', 'كعب متوسط الارتفاع مناسب للمناسبات.'),
-  ('khatwa',      'شيبشيب بني',            'shoes',        320::numeric, null::numeric, array['38','39','40','41'], array['بني','أسود'], 'assets/img/products/p16.webp', 'شيبشيب جلد صناعي، نعل مريح.'),
-  ('khatwa',      'شنطة جلد كلاسيك',       'bags',         990::numeric, 1150::numeric, array['مقاس واحد'],      array['بني','أسود'],   'assets/img/products/p22.webp', 'شنطة جلد طبيعي بتفاصيل معدنية.'),
-  ('khatwa',      'شنطة يد أزرق',          'bags',         850::numeric, null::numeric, array['مقاس واحد'],      array['أزرق'],         'assets/img/products/p21.webp', 'شنطة يد بحزام كتف قابل للفك.'),
-  ('khatwa',      'نظارة شمس سوداء',       'accessories',  380::numeric,  450::numeric, array['مقاس واحد'],      array['أسود'],         'assets/img/products/p26.webp', 'نظارة شمس بحماية UV400.')
-) as v(slug, title, cat, price, compare, sizes, colors, img, descr)
+  ('street-lab', 'men', 'تيشيرت أوفرسايز مطبوع', 'tshirts', 450::numeric, 650::numeric, array['S','M','L','XL'], array['أبيض'], 'assets/img/products/p12.webp', 'قطن ثقيل 240 جرام، قصة أوفرسايز.'),
+  ('street-lab', 'men', 'قميص بلايد أزرق', 'shirts', 620::numeric, 900::numeric, array['M','L','XL'], array['أزرق'], 'assets/img/products/p11.webp', 'قميص بلايد قطن، مناسب للشغل واللبس اليومي.'),
+  ('street-lab', 'men', 'قميص هاواي أزرق', 'shirts', 480::numeric, 620::numeric, array['M','L','XL'], array['أزرق'], 'assets/img/products/p14.webp', 'قميص نص كم بطبعات صيفية.'),
+  ('trendz', 'men', 'قميص كلاسيك أزرق', 'shirts', 520::numeric, 600::numeric, array['M','L','XL'], array['أزرق'], 'assets/img/products/p15.webp', 'قميص سادة بقصة slim fit.'),
+  ('trendz', 'men', 'قميص كاروهات أحمر', 'shirts', 610::numeric, 720::numeric, array['M','L','XL'], array['أحمر'], 'assets/img/products/p13.webp', 'قميص كاروهات بقماش دافئ.'),
+  ('nour', 'women', 'فستان سواريه بطبعات', 'dresses', 1450::numeric, 1800::numeric, array['S','M','L','XL'], array['متعدد'], 'assets/img/products/p01.webp', 'فستان سواريه بقماش ستان ثقيل، مبطّن من الداخل.'),
+  ('nour', 'women', 'فستان أحمر سواريه', 'dresses', 1250::numeric, null::numeric, array['S','M','L'], array['أحمر'], 'assets/img/products/p02.webp', 'فستان سواريه أحمر بقصة ضيقة.'),
+  ('nour', 'women', 'فستان أسود كلاسيك', 'dresses', 990::numeric, 1150::numeric, array['S','M','L'], array['أسود'], 'assets/img/products/p03.webp', 'فستان قصير كلاسيك للخروجات المسائية.'),
+  ('nour', 'women', 'فستان منقط أبيض', 'dresses', 780::numeric, null::numeric, array['M','L','XL'], array['أبيض'], 'assets/img/products/p04.webp', 'فستان صيفي خفيف بمنقط، قماش قطن.'),
+  ('the-vintage', 'women', 'فستان ترتان فينتاج', 'dresses', 720::numeric, 950::numeric, array['S','M'], array['أحمر'], 'assets/img/products/p10.webp', 'فستان ترتان بقصة واسعة من تحت.'),
+  ('the-vintage', 'women', 'فستان بيج سادة', 'dresses', 620::numeric, null::numeric, array['M','L'], array['بيج'], 'assets/img/products/p08.webp', 'فستان سادة بقصة مستقيمة ولون هادي.'),
+  ('elsafa', 'women', 'فستان مينت بفيونكة', 'dresses', 690::numeric, 850::numeric, array['S','M','L'], array['أخضر'], 'assets/img/products/p09.webp', 'فستان مينت بحزام وفيونكة أمامية.'),
+  ('elsafa', 'women', 'فستان نبيتي طويل', 'dresses', 890::numeric, 1100::numeric, array['S','M','L'], array['نبيتي'], 'assets/img/products/p05.webp', 'فستان طويل بأكمام، مناسب للزيارات.'),
+  ('kids-stand', 'kids', 'فستان بناتي صيفي', 'kids', 390::numeric, 470::numeric, array['2-3 سنين','4-5 سنين','6-7 سنين'], array['أزرق'], 'assets/img/products/p06.webp', 'فستان قطن بناتي بأكمام كتف.'),
+  ('kids-stand', 'kids', 'فستان بناتي مشجر', 'kids', 450::numeric, null::numeric, array['3-4 سنين','5-6 سنين'], array['أسود'], 'assets/img/products/p07.webp', 'فستان بناتي بطبعات ورد.'),
+  ('khatwa', 'accessories', 'باليرينا سوداء', 'shoes', 320::numeric, null::numeric, array['38','39','40','41'], array['أسود'], 'assets/img/products/p16.webp', 'باليرينا جلد صناعي، نعل مريح.'),
+  ('khatwa', 'accessories', 'كعب أسود كلاسيك', 'shoes', 690::numeric, 850::numeric, array['36','37','38','39'], array['أسود'], 'assets/img/products/p17.webp', 'كعب متوسط الارتفاع مناسب للمناسبات.'),
+  ('khatwa', 'accessories', 'كعب ذهبي', 'shoes', 750::numeric, null::numeric, array['37','38','39'], array['ذهبي'], 'assets/img/products/p18.webp', 'حذاء سهرة لامع بكعب رفيع.'),
+  ('khatwa', 'accessories', 'كعب رمادي', 'shoes', 560::numeric, 640::numeric, array['36','37','38'], array['رمادي'], 'assets/img/products/p19.webp', 'كعب كلاسيك بلون رمادي.'),
+  ('khatwa', 'accessories', 'كعب أحمر', 'shoes', 620::numeric, 700::numeric, array['36','37','38'], array['أحمر'], 'assets/img/products/p20.webp', 'حذاء كلاسيك بلون أحمر.'),
+  ('khatwa', 'accessories', 'شنطة يد كحلي', 'bags', 890::numeric, 1050::numeric, array['مقاس واحد'], array['كحلي'], 'assets/img/products/p21.webp', 'شنطة يد بحزام كتف قابل للفك.'),
+  ('khatwa', 'accessories', 'شنطة جلد بني', 'bags', 990::numeric, 1150::numeric, array['مقاس واحد'], array['بني'], 'assets/img/products/p22.webp', 'شنطة جلد طبيعي بتفاصيل معدنية.'),
+  ('khatwa', 'accessories', 'شنطة سماوي', 'bags', 850::numeric, null::numeric, array['مقاس واحد'], array['سماوي'], 'assets/img/products/p23.webp', 'شنطة كتف صغيرة بلون سماوي.'),
+  ('khatwa', 'accessories', 'باك باك أبيض', 'bags', 640::numeric, 780::numeric, array['مقاس واحد'], array['أبيض'], 'assets/img/products/p24.webp', 'باك باك صغير للخروجات.'),
+  ('khatwa', 'accessories', 'شنطة سوداء كلاسيك', 'bags', 720::numeric, null::numeric, array['مقاس واحد'], array['أسود'], 'assets/img/products/p25.webp', 'شنطة سوداء بمسكة قصيرة.'),
+  ('khatwa', 'accessories', 'نظارة شمس سوداء', 'accessories', 380::numeric, 450::numeric, array['مقاس واحد'], array['أسود'], 'assets/img/products/p26.webp', 'نظارة شمس بحماية UV400.'),
+  ('khatwa', 'accessories', 'نظارة أفياتور', 'accessories', 420::numeric, null::numeric, array['مقاس واحد'], array['ذهبي'], 'assets/img/products/p27.webp', 'نظارة بإطار معدني خفيف.'),
+  ('khatwa', 'accessories', 'نظارة خضراء', 'accessories', 350::numeric, 420::numeric, array['مقاس واحد'], array['أخضر'], 'assets/img/products/p28.webp', 'نظارة بعدسات خضراء.'),
+  ('khatwa', 'accessories', 'نظارة مرايا حمراء', 'accessories', 390::numeric, null::numeric, array['مقاس واحد'], array['أحمر'], 'assets/img/products/p29.webp', 'نظارة بعدسات مرايا.'),
+  ('khatwa', 'accessories', 'نظارة شيلد أبيض', 'accessories', 450::numeric, 520::numeric, array['مقاس واحد'], array['أبيض'], 'assets/img/products/p30.webp', 'نظارة شيلد بإطار عريض.')
+) as v(slug, audience, title, cat, price, compare, sizes, colors, img, descr)
 join public.stores s on s.slug = v.slug
 where not exists (select 1 from public.products p where p.store_id = s.id and p.title = v.title);
 

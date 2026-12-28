@@ -26,7 +26,7 @@ async function render() {
   if (!slug) { location.replace("stands.html"); return; }
   store = await db.storeBySlug(slug);
   if (!store) { $("#storeHead").innerHTML = emptyState(T("المتجر مش موجود", "Stand not found"), T("يمكن اللينك غلط أو المتجر اتشال", "The link may be wrong or the stand was removed")); return; }
-  document.title = `${store.name} — Stand`;
+  document.title = `${isAr ? store.name : (store.name_en || store.name)} — Stand`;
 
   const products = await db.products({ storeId: store.id });
   $("#storeHead").innerHTML = `
