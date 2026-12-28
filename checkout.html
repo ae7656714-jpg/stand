@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إتمام الطلب — ستاند</title>
+<title>Checkout — Stand</title>
 <meta name="theme-color" content="#FBF8F4">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,37 +15,28 @@
 </head>
 <body>
 <main class="wrap section">
-  <h1 style="font-size:clamp(24px,4vw,32px);margin-bottom:4px">إتمام الطلب</h1>
-  <p class="muted small" style="margin-bottom:18px">مش محتاج تعمل حساب — اكتب بياناتك وهنكلمك على واتساب لتأكيد الطلب.</p>
+  <h1 style="font-size:clamp(24px,4vw,32px);margin-bottom:4px" data-ar="إتمام الطلب" data-en="Checkout">إتمام الطلب</h1>
+  <p class="muted small" style="margin-bottom:18px" data-ar="مش محتاج تعمل حساب — اكتب بياناتك وهنكلمك على واتساب لتأكيد الطلب." data-en="No account needed — leave your details and we will confirm on WhatsApp.">مش محتاج تعمل حساب — اكتب بياناتك وهنكلمك على واتساب لتأكيد الطلب.</p>
   <form id="checkoutForm" class="checkout-layout">
     <div class="card card-pad stack">
-      <h3>بيانات التوصيل</h3>
+      <h3 data-ar="بيانات التوصيل" data-en="Delivery details">بيانات التوصيل</h3>
       <div class="form-grid two">
-        <div class="field"><label for="name">الاسم بالكامل</label><input class="input" id="name" required placeholder="مثال: أحمد محمد"></div>
-        <div class="field"><label for="phone">رقم الموبايل (واتساب)</label><input class="input" id="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+        <div class="field"><label for="name" data-ar="الاسم بالكامل" data-en="Full name">الاسم بالكامل</label><input class="input" id="name" required data-ar-ph="مثال: أحمد محمد" data-en-ph="e.g. Ahmed Mohamed" placeholder="مثال: أحمد محمد"></div>
+        <div class="field"><label for="phone" data-ar="رقم الموبايل (واتساب)" data-en="Mobile (WhatsApp)">رقم الموبايل (واتساب)</label><input class="input" id="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
       </div>
       <div class="form-grid two">
-        <div class="field"><label for="city">المحافظة</label>
-          <select class="select" id="city" required>
-            <option value="">اختار</option>
-            <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>القليوبية</option>
-            <option>الدقهلية</option><option>الشرقية</option><option>المنوفية</option><option>الغربية</option>
-            <option>البحيرة</option><option>كفر الشيخ</option><option>دمياط</option><option>بورسعيد</option>
-            <option>الإسماعيلية</option><option>السويس</option><option>الفيوم</option><option>بني سويف</option>
-            <option>المنيا</option><option>أسيوط</option><option>سوهاج</option><option>قنا</option>
-            <option>الأقصر</option><option>أسوان</option><option>البحر الأحمر</option><option>مطروح</option>
-            <option>شمال سيناء</option><option>جنوب سيناء</option><option>الوادي الجديد</option>
-          </select>
+        <div class="field"><label for="city" data-ar="المحافظة" data-en="Governorate">المحافظة</label>
+          <select class="select" id="city" required></select>
         </div>
-        <div class="field"><label for="area">المنطقة / الحي</label><input class="input" id="area" placeholder="مثال: مدينة نصر"></div>
+        <div class="field"><label for="area" data-ar="المنطقة / الحي" data-en="Area / district">المنطقة / الحي</label><input class="input" id="area" data-ar-ph="مثال: مدينة نصر" data-en-ph="e.g. Nasr City" placeholder="مثال: مدينة نصر"></div>
       </div>
-      <div class="field"><label for="address">العنوان بالتفصيل</label><textarea class="textarea" id="address" required placeholder="اسم الشارع، رقم العمارة، الدور، الشقة، وأي علامة مميزة"></textarea></div>
-      <div class="field"><label for="notes">ملاحظات (اختياري)</label><textarea class="textarea" id="notes" placeholder="أي حاجة تحب تقولها للمتجر"></textarea></div>
+      <div class="field"><label for="address" data-ar="العنوان بالتفصيل" data-en="Full address">العنوان بالتفصيل</label><textarea class="textarea" id="address" required data-ar-ph="اسم الشارع، رقم العمارة، الدور، الشقة، وأي علامة مميزة" data-en-ph="Street, building, floor, apartment, any landmark" placeholder="اسم الشارع، رقم العمارة، الدور، الشقة، وأي علامة مميزة"></textarea></div>
+      <div class="field"><label for="notes" data-ar="ملاحظات (اختياري)" data-en="Notes (optional)">ملاحظات (اختياري)</label><textarea class="textarea" id="notes" data-ar-ph="أي حاجة تحب تقولها للمتجر" data-en-ph="Anything the stand should know" placeholder="أي حاجة تحب تقولها للمتجر"></textarea></div>
       <div>
-        <div class="option-label">طريقة الدفع</div>
+        <div class="option-label" data-ar="طريقة الدفع" data-en="Payment method">طريقة الدفع</div>
         <div class="pay-option">
           <span class="radio"></span>
-          <div><div class="bold">الدفع عند الاستلام</div><div class="small muted">تدفع كاش للمندوب لما الطلب يوصلك</div></div>
+          <div><div class="bold" data-ar="الدفع عند الاستلام" data-en="Cash on delivery">الدفع عند الاستلام</div><div class="small muted" data-ar="تدفع كاش للمندوب لما الطلب يوصلك" data-en="Pay the courier when it arrives">تدفع كاش للمندوب لما الطلب يوصلك</div></div>
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stand — ستايل الشارع في كل مكان</title>
+<title>Stand — Street style, everywhere</title>
 <meta name="description" content="ستاند: سوق ستاندات الملابس المحلية. تسوق بالمنطقة، اكتشف عروض وخصومات، واطلب أونلاين بالدفع عند الاستلام.">
 <meta name="theme-color" content="#02439D">
 <link rel="icon" href="assets/img/favicon.png">
@@ -21,35 +21,39 @@
     <div class="hero-card">
       <img class="hero-img" src="assets/img/products/p01.webp" alt="">
       <div class="hero-body">
-        <span class="hero-eyebrow">Street style · Cairo</span>
-        <h1>ستايل الشارع.<br>في كل مكان.</h1>
-        <p>من الستاندات المحلية اللي حواليك — قطع محدودة، أسعار حقيقية، وتوصيل لباب البيت.</p>
+        <span class="hero-eyebrow" data-ar="ستايل الشارع · القاهرة" data-en="Street style · Cairo">Street style · Cairo</span>
+        <h1 data-ar="ستايل الشارع.|في كل مكان." data-en="Street style.|Everywhere.">ستايل الشارع.<br>في كل مكان.</h1>
+        <p data-ar="من الستاندات المحلية اللي حواليك — قطع محدودة، أسعار حقيقية، وتوصيل لباب البيت." data-en="Local stands near you — limited pieces, real prices, delivered to your door.">من الستاندات المحلية اللي حواليك — قطع محدودة، أسعار حقيقية، وتوصيل لباب البيت.</p>
         <div class="hero-actions">
-          <a class="btn btn-white" href="products.html">اتفرج على المنتجات</a>
-          <a class="btn" href="offers.html" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)">العروض</a>
+          <a class="btn btn-white" href="products.html" data-ar="اتفرج على المنتجات" data-en="Shop products">اتفرج على المنتجات</a>
+          <a class="btn" href="offers.html" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)" data-ar="العروض" data-en="Offers">العروض</a>
         </div>
       </div>
       <form class="hero-search" id="heroSearch">
         <div class="search-wrap grow">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input class="search-field" id="heroQ" placeholder="دور على تيشيرت، فستان، جاكيت…" autocomplete="off">
+          <input class="search-field" id="heroQ" data-ar-ph="دور على تيشيرت، فستان، جاكيت…" data-en-ph="Search tees, dresses, jackets…" placeholder="دور على تيشيرت، فستان، جاكيت…" autocomplete="off">
         </div>
-        <button class="btn btn-white" type="submit">دور</button>
+        <button class="btn btn-white" type="submit" data-ar="دور" data-en="Search">دور</button>
       </form>
     </div>
   </section>
 
   <section class="wrap section" style="padding-top:20px;padding-bottom:6px">
+    <div class="aud-grid" id="audGrid"></div>
+  </section>
+
+  <section class="wrap section" style="padding-top:14px;padding-bottom:6px">
     <div class="cat-strip" id="catStrip"></div>
   </section>
 
   <section class="wrap section" style="padding-top:14px">
     <div class="section-head">
       <div>
-        <div class="kicker">Featured</div>
-        <h2>منتجات مختارة</h2>
+        <div class="kicker" data-ar="مختارة" data-en="Featured">مختارة</div>
+        <h2 data-ar="منتجات مختارة" data-en="Featured products">منتجات مختارة</h2>
       </div>
-      <a class="link" href="products.html">كل المنتجات</a>
+      <a class="link" href="products.html" data-ar="كل المنتجات" data-en="All products">كل المنتجات</a>
     </div>
     <div class="product-grid" id="featuredGrid"></div>
   </section>
@@ -58,15 +62,15 @@
     <div class="card" style="overflow:hidden;border-color:var(--line)">
       <div class="offers-hero" style="border-radius:0">
         <div>
-          <span class="tag">STAND SPECIAL OFFERS</span>
-          <h1 style="margin:10px 0 6px;font-size:clamp(24px,4vw,42px)">لقطات حلوة.<br>بأسعار أحلى.</h1>
-          <p>أكبر الخصومات على قطع مختارة من ستاندات المدينة.</p>
+          <span class="tag" data-ar="عروض ستاند" data-en="STAND SPECIAL OFFERS">عروض ستاند</span>
+          <h1 style="margin:10px 0 6px;font-size:clamp(24px,4vw,42px)" data-ar="لقطات حلوة.|بأسعار أحلى." data-en="Good finds.|Better prices.">لقطات حلوة.<br>بأسعار أحلى.</h1>
+          <p data-ar="أكبر الخصومات على قطع مختارة من ستاندات المدينة." data-en="The biggest discounts on selected pieces from stands around the city.">أكبر الخصومات على قطع مختارة من ستاندات المدينة.</p>
         </div>
         <img src="assets/img/products/p01.webp" alt="">
       </div>
       <div style="padding:18px">
         <div class="product-grid" id="offersGrid"></div>
-        <div class="center" style="margin-top:18px"><a class="btn btn-outline" href="offers.html">كل العروض</a></div>
+        <div class="center" style="margin-top:18px"><a class="btn btn-outline" href="offers.html" data-ar="كل العروض" data-en="All offers">كل العروض</a></div>
       </div>
     </div>
   </section>
@@ -74,10 +78,10 @@
   <section class="wrap section">
     <div class="section-head">
       <div>
-        <div class="kicker">Shop by area</div>
-        <h2>تسوق بالمنطقة</h2>
+        <div class="kicker" data-ar="بالمنطقة" data-en="Shop by area">بالمنطقة</div>
+        <h2 data-ar="تسوق بالمنطقة" data-en="Shop by area">تسوق بالمنطقة</h2>
       </div>
-      <a class="link" href="areas.html">كل المناطق</a>
+      <a class="link" href="areas.html" data-ar="كل المناطق" data-en="All areas">كل المناطق</a>
     </div>
     <div class="area-grid" id="areaGrid"></div>
   </section>
@@ -85,10 +89,10 @@
   <section class="wrap section">
     <div class="section-head">
       <div>
-        <div class="kicker">Stands</div>
-        <h2>ستاندات على المنصة</h2>
+        <div class="kicker" data-ar="ستاندات" data-en="Stands">ستاندات</div>
+        <h2 data-ar="ستاندات على المنصة" data-en="Stands on Stand">ستاندات على المنصة</h2>
       </div>
-      <a class="link" href="stands.html">دليل المتاجر A-Z</a>
+      <a class="link" href="stands.html" data-ar="دليل المتاجر A-Z" data-en="Stands A–Z">دليل المتاجر A-Z</a>
     </div>
     <div class="store-grid" id="standGrid"></div>
   </section>
@@ -96,9 +100,9 @@
   <section class="wrap section" style="padding-top:0">
     <div class="card" style="padding:20px 18px">
       <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-        <div><div class="bold">دفع عند الاستلام</div><div class="small muted">تدفع لما الطلب يوصلك</div></div>
-        <div><div class="bold">شحن لكل المحافظات</div><div class="small muted">٢–٤ أيام عمل</div></div>
-        <div><div class="bold">ستاندات محلية</div><div class="small muted">قطع محدودة مش موجودة في المولات</div></div>
+        <div><div class="bold" data-ar="دفع عند الاستلام" data-en="Cash on delivery">دفع عند الاستلام</div><div class="small muted" data-ar="تدفع لما الطلب يوصلك" data-en="Pay when it arrives">تدفع لما الطلب يوصلك</div></div>
+        <div><div class="bold" data-ar="شحن لكل المحافظات" data-en="Nationwide shipping">شحن لكل المحافظات</div><div class="small muted" data-ar="٢–٤ أيام عمل" data-en="2–4 working days">٢–٤ أيام عمل</div></div>
+        <div><div class="bold" data-ar="ستاندات محلية" data-en="Local stands">ستاندات محلية</div><div class="small muted" data-ar="قطع محدودة مش موجودة في المولات" data-en="Limited pieces you will not find in malls">قطع محدودة مش موجودة في المولات</div></div>
       </div>
     </div>
   </section>

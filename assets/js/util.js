@@ -12,7 +12,8 @@ export const esc = (s) =>
 export const money = (n) => {
   const v = Number(n || 0);
   const s = Number.isInteger(v) ? v.toLocaleString("en-US") : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${s} ${CFG.currency || "ج.م"}`;
+  const ar = (localStorage.getItem("stand.lang") || "ar") === "ar";
+  return `${s} ${ar ? (CFG.currency || "ج.م") : (CFG.currencyEn || "EGP")}`;
 };
 
 export const param = (k) => new URLSearchParams(location.search).get(k);
@@ -133,18 +134,31 @@ export function setActiveNav(page) {
   $$("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === page));
 }
 
+import { T, isAr } from "./i18n.js";
+
+const CITY_EN = { "القاهرة": "Cairo", "الجيزة": "Giza" };
+export const cityLabel = (c) => (isAr ? c : (CITY_EN[c] || c));
+const SIZE_EN = { "مقاس واحد": "One size", "2-3 سنين": "2–3 yrs", "3-4 سنين": "3–4 yrs", "4-5 سنين": "4–5 yrs", "5-6 سنين": "5–6 yrs", "6-7 سنين": "6–7 yrs" };
+export const sizeLabel = (x) => (isAr ? x : (SIZE_EN[x] || x));
+
 export function statusBadge(status) {
   const map = {
-    new: ["جديد", "badge-new"],
-    confirmed: ["تم التأكيد", "badge-confirmed"],
-    shipped: ["تم الشحن", "badge-shipped"],
-    delivered: ["تم التسليم", "badge-delivered"],
-    cancelled: ["ملغي", "badge-cancelled"]
+    new: [T("جديد", "New"), "badge-new"],
+    confirmed: [T("تم التأكيد", "Confirmed"), "badge-confirmed"],
+    shipped: [T("تم الشحن", "Shipped"), "badge-shipped"],
+    delivered: [T("تم التسليم", "Delivered"), "badge-delivered"],
+    cancelled: [T("ملغي", "Cancelled"), "badge-cancelled"]
   };
   const [label, cls] = map[status] || [status, ""];
   return `<span class="badge ${cls}">${esc(label)}</span>`;
 }
-export const STATUS_LABEL = { new: "جديد", confirmed: "تم التأكيد", shipped: "تم الشحن", delivered: "تم التسليم", cancelled: "ملغي" };
+export const STATUS_LABEL = {
+  get new() { return T("جديد", "New"); },
+  get confirmed() { return T("تم التأكيد", "Confirmed"); },
+  get shipped() { return T("تم الشحن", "Shipped"); },
+  get delivered() { return T("تم التسليم", "Delivered"); },
+  get cancelled() { return T("ملغي", "Cancelled"); }
+};
 
 /* رابط واتساب برسالة مجهزة */
 export function waLink(number, text) {

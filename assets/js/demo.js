@@ -3,16 +3,23 @@
    ========================================================================== */
 
 export const CATEGORIES = [
-  { slug: "tshirts", name_ar: "تيشيرتات", sort_order: 1 },
-  { slug: "shirts", name_ar: "قمصان", sort_order: 2 },
-  { slug: "pants", name_ar: "بناطيل", sort_order: 3 },
-  { slug: "jackets", name_ar: "جواكيت", sort_order: 4 },
-  { slug: "dresses", name_ar: "فساتين", sort_order: 5 },
-  { slug: "abayas", name_ar: "عبايات", sort_order: 6 },
-  { slug: "shoes", name_ar: "أحذية", sort_order: 7 },
-  { slug: "bags", name_ar: "شنط", sort_order: 8 },
-  { slug: "accessories", name_ar: "إكسسوارات", sort_order: 9 },
-  { slug: "kids", name_ar: "أطفال", sort_order: 10 }
+  { slug: "tshirts", name_ar: "تيشيرتات", name_en: "T-Shirts", sort_order: 1 },
+  { slug: "shirts", name_ar: "قمصان", name_en: "Shirts", sort_order: 2 },
+  { slug: "pants", name_ar: "بناطيل", name_en: "Pants", sort_order: 3 },
+  { slug: "jackets", name_ar: "جواكيت", name_en: "Jackets", sort_order: 4 },
+  { slug: "dresses", name_ar: "فساتين", name_en: "Dresses", sort_order: 5 },
+  { slug: "abayas", name_ar: "عبايات", name_en: "Abayas", sort_order: 6 },
+  { slug: "shoes", name_ar: "أحذية", name_en: "Shoes", sort_order: 7 },
+  { slug: "bags", name_ar: "شنط", name_en: "Bags", sort_order: 8 },
+  { slug: "accessories", name_ar: "إكسسوارات", name_en: "Accessories", sort_order: 9 },
+  { slug: "kids", name_ar: "أطفال", name_en: "Kids", sort_order: 10 }
+];
+
+/* القسم الأعلى: رجالي / حريمي / إكسسوار */
+export const AUDIENCES = [
+  { slug: "men", name_ar: "ملابس رجالي", name_en: "For Men", img: "assets/img/products/p11.webp" },
+  { slug: "women", name_ar: "ملابس حريمي", name_en: "For Women", img: "assets/img/products/p01.webp" },
+  { slug: "accessories", name_ar: "اكسسوار", name_en: "Accessories", img: "assets/img/products/p22.webp" }
 ];
 
 export const AREAS = [
@@ -22,7 +29,7 @@ export const AREAS = [
   { id: "ar-maadi", slug: "maadi", name_ar: "المعادي", name_en: "Maadi", city: "القاهرة", image_url: "assets/img/products/p13.webp", status: "active", sort_order: 4 },
   { id: "ar-mohandessin", slug: "mohandessin", name_ar: "المهندسين", name_en: "Mohandessin", city: "الجيزة", image_url: "assets/img/products/p17.webp", status: "active", sort_order: 5 },
   { id: "ar-dokki", slug: "dokki", name_ar: "الدقي", name_en: "Dokki", city: "الجيزة", image_url: "assets/img/products/p07.webp", status: "active", sort_order: 6 },
-  { id: "ar-smouha", slug: "smouha", name_ar: "سموحة", name_en: "Smouha", city: "الإسكندرية", image_url: "assets/img/products/p06.webp", status: "active", sort_order: 7 },
+  { id: "ar-zamalek", slug: "zamalek", name_ar: "الزمالك", name_en: "Zamalek", city: "القاهرة", image_url: "assets/img/products/p06.webp", status: "active", sort_order: 7 },
   { id: "ar-tagamoa", slug: "tagamoa", name_ar: "التجمع الخامس", name_en: "Fifth Settlement", city: "القاهرة", image_url: "assets/img/products/p10.webp", status: "coming_soon", sort_order: 8 }
 ];
 
@@ -43,7 +50,7 @@ const STORES = [
     "قمصان وتيشيرتات رجالي بأسعار الجملة.", "assets/img/products/p11.webp", "assets/img/products/p13.webp", "01223456789"),
   S("st-vintage", "ذا فينتاج", "THE VINTAGE", "the-vintage", "heliopolis", "القاهرة", "مصر الجديدة",
     "قطع فينتاج مختارة — كل قطعة واحدة بس.", "assets/img/products/p15.webp", "assets/img/products/p09.webp", "01099887766"),
-  S("st-safa", "أزياء الصفا", "ELSAFA", "elsafa", "smouha", "الإسكندرية", "سموحة",
+  S("st-safa", "أزياء الصفا", "ELSAFA", "elsafa", "maadi", "القاهرة", "المعادي",
     "كاجوال بناتي — توبات وفساتين صيفي.", "assets/img/products/p04.webp", "assets/img/products/p08.webp", "01034567890"),
   S("st-kids", "كيدز ستاند", "KIDS STAND", "kids-stand", "dokki", "الجيزة", "الدقي",
     "ملابس أطفال من سنة لـ 12 سنة.", "assets/img/products/p07.webp", "assets/img/products/p09.webp", "01145678901"),
@@ -107,6 +114,52 @@ const PRODUCTS = [
   P("st-khatwa", "نظارة كلاسيك", "accessories", 420, null, ["مقاس واحد"], ["بني", "أسود"], "assets/img/products/p27.webp", "نظارة بإطار معدني خفيف.")
 ];
 
+/* الإنجليزية + القسم الأعلى لكل منتج */
+const EN_TITLES = {
+  "تيشيرت أوفرسايز أسود": "Oversized black tee",
+  "هودي رمادي": "Grey hoodie",
+  "جاكيت كاروهات": "Check overshirt",
+  "تيشيرت أبيض بيسك": "Essential white tee",
+  "قميص رجالي كاجوال": "Casual shirt",
+  "فستان سواريه بطبعات": "Printed evening gown",
+  "فستان كورسيه أسود": "Black corset dress",
+  "فستان قصير أسود": "Short black dress",
+  "فستان منقط أبيض": "Polka-dot dress",
+  "عباية سادة سوداء": "Plain black abaya",
+  "عباية كلوش مطرزة": "Embroidered flared abaya",
+  "عباية كم واسع": "Wide-sleeve abaya",
+  "قميص كاروهات أزرق": "Blue check shirt",
+  "تيشيرت أسود مطبوع": "Graphic black tee",
+  "قميص بلايد رجالي": "Plaid shirt",
+  "قميص شيك رجالي": "Slim-fit shirt",
+  "بنطلون قماش كحلي": "Navy trousers",
+  "جاكيت فينتاج جلد": "Vintage leather jacket",
+  "فستان فينتاج ترتان": "Vintage tartan dress",
+  "قميص فينتاج مطبوع": "Vintage printed shirt",
+  "بلوزة فروك أزرق": "Blue smock top",
+  "فستان رمادي كلاسيك": "Classic grey dress",
+  "توب قصير": "Cropped top",
+  "بنطلون جينز واسع": "Baggy jeans",
+  "فستان بناتي صيفي": "Girls summer dress",
+  "طقم بناتي كاجوال": "Girls casual set",
+  "تيشيرت أطفال مطبوع": "Kids graphic tee",
+  "شيبشيب بني": "Brown slippers",
+  "كعب كلاسيك": "Classic heels",
+  "حذاء ذهبي": "Gold heels",
+  "حذاء أحمر": "Red heels",
+  "حذاء بامبي": "Flat shoes",
+  "شنطة جلد كلاسيك": "Classic leather bag",
+  "شنطة يد أزرق": "Blue handbag",
+  "باك باك أبيض": "White backpack",
+  "نظارة شمس سوداء": "Black sunglasses",
+  "نظارة كلاسيك": "Classic sunglasses"
+};
+const AUD_BY_STORE = { "st-street": "men", "st-trendz": "men", "st-nour": "women", "st-abaya": "women", "st-safa": "women", "st-vintage": "women", "st-kids": "kids", "st-khatwa": "accessories" };
+PRODUCTS.forEach((p) => {
+  p.title_en = EN_TITLES[p.title] || p.title;
+  p.audience = p.category_slug === "accessories" ? "accessories" : (AUD_BY_STORE[p.store_id] || "women");
+});
+
 const ORDER_SEED = [
   {
     id: "or-1", order_number: "ST-261227-1001", store_id: "st-nour", store_name: "ستاند نور",
@@ -130,7 +183,7 @@ const ORDER_SEED = [
   {
     id: "or-3", order_number: "ST-261226-1003", store_id: "st-street", store_name: "ستريت لاب",
     customer_name: "أحمد سيد", customer_phone: "01233445566", customer_city: "الإسكندرية",
-    customer_address: "شارع فؤاد، سموحة، عمارة 5", notes: "يتصل قبل التوصيل",
+    customer_address: "شارع 9، المعادي، عمارة 5", notes: "يتصل قبل التوصيل",
     payment_method: "cod", subtotal: 1070, shipping: 0, total: 1070, status: "delivered",
     created_at: new Date(Date.now() - 50 * 3600_000).toISOString(),
     items: [{ title: "تيشيرت أوفرسايز أسود", price: 450, qty: 1, size: "L", color: "أسود", image_url: "assets/img/products/p12.webp" },
@@ -176,7 +229,9 @@ export class DemoDB {
 
   async stores({ q = "", includeInactive = false, areaSlug = "" } = {}) {
     const term = q.trim().toLowerCase();
+    const areaEn = (slug) => (this.data.areas.find((a) => a.slug === slug) || {}).name_en || "";
     return this.data.stores
+      .map((st) => ({ ...st, area_en: areaEn(st.area_slug) }))
       .filter((s) => (includeInactive || s.is_active))
       .filter((s) => !areaSlug || s.area_slug === areaSlug)
       .filter((s) => !term || `${s.name} ${s.name_en || ""} ${s.city} ${s.area}`.toLowerCase().includes(term))
@@ -187,7 +242,7 @@ export class DemoDB {
 
   async products(opts = {}) {
     const { storeId, q = "", category = "", sort = "new", limit = 0, includeInactive = false,
-      minPrice = null, maxPrice = null, size = "", areaSlug = "", offersOnly = false } = opts;
+      minPrice = null, maxPrice = null, size = "", areaSlug = "", offersOnly = false, audience = "" } = opts;
     const term = q.trim().toLowerCase();
     let list = this.data.products.filter((p) => (includeInactive || p.is_active));
     if (storeId) list = list.filter((p) => p.store_id === storeId);
@@ -200,9 +255,10 @@ export class DemoDB {
       const ids = this.data.stores.filter((s) => s.area_slug === areaSlug).map((s) => s.id);
       list = list.filter((p) => ids.includes(p.store_id));
     }
+    if (audience) list = list.filter((p) => p.audience === audience);
     if (offersOnly) list = list.filter((p) => p.compare_at_price && Number(p.compare_at_price) > Number(p.price));
     const store = (id) => this.data.stores.find((s) => s.id === id) || {};
-    list = list.map((p) => ({ ...p, store_name: store(p.store_id).name, store_name_en: store(p.store_id).name_en, area_slug: store(p.store_id).area_slug }));
+    list = list.map((p) => ({ ...p, store_name: store(p.store_id).name, store_name_en: store(p.store_id).name_en, store_slug: store(p.store_id).slug, area_slug: store(p.store_id).area_slug }));
     if (sort === "price_asc") list.sort((a, b) => a.price - b.price);
     else if (sort === "price_desc") list.sort((a, b) => b.price - a.price);
     else if (sort === "discount") list.sort((a, b) => disc(b) - disc(a));

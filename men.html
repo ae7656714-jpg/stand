@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stand</title>
+<meta name="theme-color" content="#02439D">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<script src="assets/js/config.js"></script>
+<script src="assets/vendor/supabase.js" defer></script>
+</head>
+<body data-aud="men">
+<main class="wrap section">
+  <div class="section-head" style="margin-bottom:12px">
+    <div>
+      <div class="kicker" id="audKicker">STAND</div>
+      <h1 style="font-size:clamp(24px,4vw,36px)" id="audTitle"></h1>
+      <p class="muted small" id="audSub"></p>
+    </div>
+    <div class="search-wrap" style="max-width:300px;width:100%">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="search-field" id="q" placeholder="" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="chips" id="catChips" style="margin:6px 0 18px"></div>
+
+  <div class="catalog">
+    <aside class="filters" id="filters">
+      <div class="row-between" style="margin-bottom:10px">
+        <h4 style="font-size:13px;letter-spacing:.04em" data-ar="الفلاتر" data-en="Filters">الفلاتر</h4>
+        <button class="icon-btn" id="closeFilters" style="display:none;width:34px;height:34px" aria-label="close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="filter-group">
+        <label class="filter-opt"><input type="checkbox" id="fOffers"> <span data-ar="عروض وخصومات بس" data-en="On sale only">عروض وخصومات بس</span></label>
+      </div>
+      <div class="filter-group">
+        <h4 data-ar="السعر" data-en="Price">السعر</h4>
+        <div class="price-inputs">
+          <input class="input" id="fMin" type="number" min="0" data-ar-ph="من" data-en-ph="From" placeholder="من" inputmode="numeric">
+          <span class="muted">—</span>
+          <input class="input" id="fMax" type="number" min="0" data-ar-ph="لـ" data-en-ph="To" placeholder="لـ" inputmode="numeric">
+        </div>
+      </div>
+      <div class="filter-group">
+        <h4 data-ar="المقاس" data-en="Size">المقاس</h4>
+        <div class="size-filter" id="sizeFilter"></div>
+      </div>
+      <div class="filter-group">
+        <h4 data-ar="المنطقة" data-en="Area">المنطقة</h4>
+        <select class="select" id="fArea"></select>
+      </div>
+      <div class="filter-group">
+        <h4 data-ar="المتجر" data-en="Stand">المتجر</h4>
+        <select class="select" id="fStore"></select>
+      </div>
+      <button class="btn btn-block mt-2" id="showBtn" data-ar="اعرض النتائج" data-en="Show results">اعرض النتائج</button>
+    </aside>
+
+    <div>
+      <div class="catalog-toolbar">
+        <div class="row" style="gap:10px">
+          <button class="btn btn-outline btn-sm filter-toggle" id="openFilters" data-ar="الفلاتر" data-en="Filters">الفلاتر</button>
+          <span class="count" id="count"></span>
+        </div>
+        <select class="select" id="sort" style="width:auto;height:38px;font-size:13px">
+          <option value="new" data-ar="الأحدث" data-en="Newest">الأحدث</option>
+          <option value="discount" data-ar="أكبر خصم" data-en="Biggest discount">أكبر خصم</option>
+          <option value="price_asc" data-ar="الأرخص أولًا" data-en="Price: low to high">الأرخص أولًا</option>
+          <option value="price_desc" data-ar="الأغلى أولًا" data-en="Price: high to low">الأغلى أولًا</option>
+        </select>
+      </div>
+      <div class="active-filters" id="activeFilters"></div>
+      <div class="product-grid" id="grid"></div>
+    </div>
+  </div>
+</main>
+<script type="module" src="assets/js/pages/audience.js"></script>
+</body>
+</html>

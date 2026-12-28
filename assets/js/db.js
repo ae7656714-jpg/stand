@@ -2,7 +2,7 @@
    طبقة البيانات — Supabase في الوضع الحقيقي، أو بيانات تجريبية في المتصفح
    ========================================================================== */
 import { CFG } from "./util.js";
-import { DemoDB, CATEGORIES } from "./demo.js";
+import { DemoDB, CATEGORIES, AUDIENCES } from "./demo.js";
 
 const url = (CFG.supabaseUrl || "").trim();
 const key = (CFG.supabaseAnonKey || "").trim();
@@ -54,8 +54,11 @@ class SupabaseDB {
     const { data: prods } = await this.sb.from("products").select("id, store_id").eq("is_active", true);
     const counts = {};
     (prods || []).forEach((p) => { counts[p.store_id] = (counts[p.store_id] || 0) + 1; });
+    const { data: areas } = await this.sb.from("areas").select("slug, name_en");
+    const areaEn = {};
+    (areas || []).forEach((a) => { areaEn[a.slug] = a.name_en; });
     const term = q.trim().toLowerCase();
-    return (data || [])
+    return (data || []).map((st) => ({ ...st, area_en: areaEn[st.area_slug] || "" }))
       .filter((s) => !term || `${s.name} ${s.name_en || ""} ${s.city || ""} ${s.area || ""}`.toLowerCase().includes(term))
       .map((s) => ({ ...s, product_count: counts[s.id] || 0 }));
   }
@@ -68,7 +71,7 @@ class SupabaseDB {
 
   async products(opts = {}) {
     const { storeId, q = "", category = "", sort = "new", limit = 0, includeInactive = false,
-      minPrice = null, maxPrice = null, size = "", areaSlug = "", offersOnly = false } = opts;
+      minPrice = null, maxPrice = null, size = "", areaSlug = "", offersOnly = false, audience = "" } = opts;
     let query = this.sb.from("products").select("*, stores(name, name_en, slug, area_slug)");
     if (!includeInactive) query = query.eq("is_active", true);
     if (storeId) query = query.eq("store_id", storeId);
@@ -83,6 +86,7 @@ class SupabaseDB {
       if (!ids.length) return [];
       query = query.in("store_id", ids);
     }
+    if (audience) query = query.eq("audience", audience);
     if (offersOnly) query = query.not("compare_at_price", "is", null).gt("compare_at_price", 0);
     if (sort === "price_asc") query = query.order("price", { ascending: true });
     else if (sort === "price_desc") query = query.order("price", { ascending: false });
@@ -262,4 +266,5 @@ class SupabaseDB {
 export const db = wantDemo ? new DemoDB() : new SupabaseDB(url, key);
 export const MODE = db.mode;
 export const CATS = CATEGORIES;
+export { AUDIENCES };
 export const isDemo = MODE === "demo";

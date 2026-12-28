@@ -12,20 +12,21 @@ create extension if not exists pgcrypto;
 create table if not exists public.categories (
   slug        text primary key,
   name_ar     text not null,
+  name_en     text,
   sort_order  int  not null default 0
 );
 
-insert into public.categories (slug, name_ar, sort_order) values
-  ('tshirts',     'تيشيرتات',      1),
-  ('shirts',      'قمصان',         2),
-  ('pants',       'بناطيل',        3),
-  ('jackets',     'جواكيت',        4),
-  ('dresses',     'فساتين',        5),
-  ('abayas',      'عبايات',        6),
-  ('shoes',       'أحذية',         7),
-  ('bags',        'شنط',           8),
-  ('accessories', 'إكسسوارات',     9),
-  ('kids',        'أطفال',        10)
+insert into public.categories (slug, name_ar, name_en, sort_order) values
+  ('tshirts',     'تيشيرتات',  'T-Shirts',    1),
+  ('shirts',      'قمصان',     'Shirts',      2),
+  ('pants',       'بناطيل',    'Pants',       3),
+  ('jackets',     'جواكيت',    'Jackets',     4),
+  ('dresses',     'فساتين',    'Dresses',     5),
+  ('abayas',      'عبايات',    'Abayas',      6),
+  ('shoes',       'أحذية',     'Shoes',       7),
+  ('bags',        'شنط',       'Bags',        8),
+  ('accessories', 'إكسسوارات', 'Accessories', 9),
+  ('kids',        'أطفال',     'Kids',       10)
 on conflict (slug) do update set name_ar = excluded.name_ar, sort_order = excluded.sort_order;
 
 -- ============================================================================
@@ -94,7 +95,7 @@ insert into public.areas (slug, name_ar, name_en, city, image_url, status, sort_
   ('maadi',       'المعادي',        'Maadi',       'القاهرة',    'assets/img/products/p13.webp', 'active', 4),
   ('mohandessin', 'المهندسين',      'Mohandessin', 'الجيزة',     'assets/img/products/p17.webp', 'active', 5),
   ('dokki',       'الدقي',          'Dokki',       'الجيزة',     'assets/img/products/p07.webp', 'active', 6),
-  ('smouha',      'سموحة',          'Smouha',      'الإسكندرية', 'assets/img/products/p06.webp', 'active', 7),
+  ('zamalek',     'الزمالك',        'Zamalek',     'القاهرة',    'assets/img/products/p06.webp', 'active', 7),
   ('tagamoa',     'التجمع الخامس',  'Fifth Settlement', 'القاهرة', 'assets/img/products/p10.webp', 'coming_soon', 8)
 on conflict (slug) do nothing;
 
@@ -128,7 +129,10 @@ create table if not exists public.products (
   id                uuid primary key default gen_random_uuid(),
   store_id          uuid not null references public.stores(id) on delete cascade,
   title             text not null,
+  title_en          text,
   description       text,
+  description_en    text,
+  audience          text not null default 'women' check (audience in ('men','women','accessories','kids')),
   category_slug     text references public.categories(slug) on update cascade on delete set null,
   price             numeric(10,2) not null check (price >= 0),
   compare_at_price  numeric(10,2) check (compare_at_price is null or compare_at_price >= 0),
@@ -144,6 +148,7 @@ create table if not exists public.products (
 
 create index if not exists products_store_idx    on public.products (store_id);
 create index if not exists products_category_idx on public.products (category_slug);
+create index if not exists products_audience_idx on public.products (audience);
 create index if not exists products_active_idx   on public.products (is_active, created_at desc);
 
 -- ============================================================================
@@ -430,13 +435,17 @@ values
   ('بيت العبايات', 'ABAYA HOUSE', 'abaya-house', 'القاهرة',    'مصر الجديدة','heliopolis',  'عبايات خليجي وسادة وشغل يد — من S لـ 3XL.',             '01112345678', '01112345678', 'assets/img/products/p02.webp', 'assets/img/products/p03.webp', 3),
   ('تريندز رجالي', 'TRENDZ',      'trendz',      'القاهرة',    'المعادي',    'maadi',       'قمصان وتيشيرتات رجالي بأسعار الجملة.',                  '01223456789', '01223456789', 'assets/img/products/p11.webp', 'assets/img/products/p13.webp', 4),
   ('ذا فينتاج',    'THE VINTAGE', 'the-vintage', 'القاهرة',    'مصر الجديدة','heliopolis',  'قطع فينتاج مختارة — كل قطعة واحدة بس.',                 '01099887766', '01099887766', 'assets/img/products/p15.webp', 'assets/img/products/p09.webp', 5),
-  ('أزياء الصفا',  'ELSAFA',      'elsafa',      'الإسكندرية', 'سموحة',      'smouha',      'كاجوال بناتي — توبات وفساتين صيفي.',                    '01034567890', '01034567890', 'assets/img/products/p04.webp', 'assets/img/products/p08.webp', 6),
+  ('أزياء الصفا',  'ELSAFA',      'elsafa',      'القاهرة',    'المعادي',    'maadi',       'كاجوال بناتي — توبات وفساتين صيفي.',                    '01034567890', '01034567890', 'assets/img/products/p04.webp', 'assets/img/products/p08.webp', 6),
   ('كيدز ستاند',   'KIDS STAND',  'kids-stand',  'الجيزة',     'الدقي',      'dokki',       'ملابس أطفال من سنة لـ 12 سنة.',                         '01145678901', '01145678901', 'assets/img/products/p07.webp', 'assets/img/products/p09.webp', 7),
   ('خطوة ستاند',   'KHATWA',      'khatwa',      'القاهرة',    'المهندسين',  'mohandessin', 'أحذية وشنط ونظارات — ماركات محلية ومستوردة.',            '01256789012', '01256789012', 'assets/img/products/p17.webp', 'assets/img/products/p22.webp', 8)
 on conflict (slug) do nothing;
 
-insert into public.products (store_id, title, category_slug, price, compare_at_price, sizes, colors, image_url, images, stock, description)
-select s.id, v.title, v.cat, v.price, v.compare, v.sizes, v.colors, v.img, array[v.img], 10, v.descr
+insert into public.products (store_id, title, category_slug, price, compare_at_price, sizes, colors, image_url, images, stock, description, audience)
+select s.id, v.title, v.cat, v.price, v.compare, v.sizes, v.colors, v.img, array[v.img], 10, v.descr,
+       case when v.cat = 'accessories' or v.cat = 'bags' then 'accessories'
+            when s.slug in ('street-lab','trendz') then 'men'
+            when v.cat = 'kids' then 'kids'
+            else 'women' end
 from (values
   ('street-lab',  'تيشيرت أوفرسايز أسود',   'tshirts',      450::numeric,  650::numeric, array['S','M','L','XL'],  array['أسود','أبيض'], 'assets/img/products/p12.webp', 'قطن ثقيل 240 جرام، قصة أوفرسايز.'),
   ('street-lab',  'هودي رمادي',              'jackets',      620::numeric,  900::numeric, array['M','L','XL'],      array['رمادي','أسود'], 'assets/img/products/p09.webp', 'هودي بجيب كنجارو وقماش دافئ.'),

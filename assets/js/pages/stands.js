@@ -1,5 +1,6 @@
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
+import { T } from "../i18n.js";
 import { azRow, storeCard } from "../cards.js";
 import { $, $$, emptyState } from "../util.js";
 
@@ -26,7 +27,7 @@ async function render() {
 
   $("#list").innerHTML = keys.length
     ? keys.map((k) => `<div class="az-group"><h3>${k}</h3>${groups[k].map(azRow).join("")}</div>`).join("")
-    : emptyState("مفيش متاجر بالحرف ده", "جرّب حرف تاني أو امسح البحث");
+    : emptyState(T("مفيش متاجر بالحرف ده", "No stands under this letter"), T("جرّب حرف تاني أو امسح البحث", "Try another letter or clear the search"));
   $("#storeGrid").innerHTML = stores.slice(0, 8).map(storeCard).join("");
 }
 

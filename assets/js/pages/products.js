@@ -1,5 +1,7 @@
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
+import { T, isAr } from "../i18n.js";
+const catName = (c) => (!c ? "" : (isAr ? c.name_ar : (c.name_en || c.name_ar)));
 import { productCard, bindQuickAdd } from "../cards.js";
 import { $, $$, esc, emptyState, param, money } from "../util.js";
 
@@ -16,9 +18,9 @@ let cats = [], areas = [], stores = [], results = [];
 const grid = $("#grid");
 
 function chips() {
-  const all = [{ slug: "", name_ar: "الكل" }, ...cats];
+  const all = [{ slug: "", name_ar: T("الكل", "All") }, ...cats];
   $("#catChips").innerHTML = all
-    .map((c) => `<button class="chip ${state.cat === c.slug ? "active" : ""}" data-cat="${esc(c.slug)}">${esc(c.name_ar)}</button>`)
+    .map((c) => `<button class="chip ${state.cat === c.slug ? "active" : ""}" data-cat="${esc(c.slug)}">${esc(isAr ? c.name_ar : (c.name_en || c.name_ar))}</button>`)
     .join("");
   $$("#catChips .chip").forEach((b) => b.addEventListener("click", () => {
     state.cat = b.dataset.cat; chips(); render();
@@ -27,17 +29,17 @@ function chips() {
 
 function activeFilters() {
   const parts = [];
-  if (state.q) parts.push(["q", `بحث: ${state.q}`]);
-  if (state.cat) parts.push(["cat", (cats.find((c) => c.slug === state.cat) || {}).name_ar || state.cat]);
-  if (state.area) parts.push(["area", (areas.find((a) => a.slug === state.area) || {}).name_ar || state.area]);
-  if (state.store) parts.push(["store", (stores.find((s) => s.slug === state.store) || {}).name || "متجر"]);
-  if (state.size) parts.push(["size", `مقاس ${state.size}`]);
-  if (state.min != null) parts.push(["min", `من ${money(state.min)}`]);
-  if (state.max != null) parts.push(["max", `لـ ${money(state.max)}`]);
-  if (state.offers) parts.push(["offers", "عروض بس"]);
+  if (state.q) parts.push(["q", `${T("بحث", "Search")}: ${state.q}`]);
+  if (state.cat) parts.push(["cat", catName(cats.find((c) => c.slug === state.cat)) || state.cat]);
+  if (state.area) parts.push(["area", (areas.find((a) => a.slug === state.area) || {})[isAr ? "name_ar" : "name_en"] || state.area]);
+  if (state.store) parts.push(["store", (stores.find((s) => s.slug === state.store) || {}).name || T("متجر", "Stand")]);
+  if (state.size) parts.push(["size", `${T("مقاس", "Size")} ${state.size}`]);
+  if (state.min != null) parts.push(["min", `${T("من", "From")} ${money(state.min)}`]);
+  if (state.max != null) parts.push(["max", `${T("لـ", "To")} ${money(state.max)}`]);
+  if (state.offers) parts.push(["offers", T("عروض بس", "On sale")]);
   $("#activeFilters").innerHTML = parts.length
     ? parts.map(([k, label]) => `<span class="pill">${esc(label)}<button data-clear="${k}">×</button></span>`).join("") +
-      `<button class="chip" id="clearAll" style="height:28px;font-size:12px">مسح الكل</button>`
+      `<button class="chip" id="clearAll" style="height:28px;font-size:12px">${T("مسح الكل", "Clear all")}</button>`
     : "";
   $$("#activeFilters [data-clear]").forEach((b) => b.addEventListener("click", () => {
     const k = b.dataset.clear;
@@ -71,21 +73,21 @@ async function render() {
       minPrice: state.min, maxPrice: state.max, offersOnly: state.offers, sort: state.sort
     });
     if (state.store) results = results.filter((p) => p.store_slug === state.store);
-    $("#count").textContent = `${results.length} منتج`;
+    $("#count").textContent = `${results.length} ${T("منتج", "products")}`;
     const sb = $("#showBtn");
-    if (sb) sb.textContent = `اعرض النتائج (${results.length})`;
-    grid.innerHTML = results.map(productCard).join("") || emptyState("مفيش نتائج", "جرّب تشيل بعض الفلاتر");
+    if (sb) sb.textContent = `${T("اعرض النتائج", "Show results")} (${results.length})`;
+    grid.innerHTML = results.map(productCard).join("") || emptyState(T("مفيش نتائج", "No results"), T("جرّب تشيل بعض الفلاتر", "Try removing some filters"));
     bindQuickAdd(grid, results);
     activeFilters();
   } catch (err) {
-    grid.innerHTML = emptyState("حصلت مشكلة", err.message || "");
+    grid.innerHTML = emptyState(T("حصلت مشكلة", "Something went wrong"), err.message || "");
   }
 }
 
 (async function init() {
   [cats, areas, stores] = await Promise.all([db.categories(), db.areas(), db.stores({})]);
-  $("#fArea").innerHTML = `<option value="">كل المناطق</option>` + areas.map((a) => `<option value="${esc(a.slug)}">${esc(a.name_ar)}</option>`).join("");
-  $("#fStore").innerHTML = `<option value="">كل المتاجر</option>` + stores.map((s) => `<option value="${esc(s.slug)}">${esc(s.name)}</option>`).join("");
+  $("#fArea").innerHTML = `<option value="">${T("كل المناطق", "All areas")}</option>` + areas.map((a) => `<option value="${esc(a.slug)}">${esc(isAr ? a.name_ar : (a.name_en || a.name_ar))}</option>`).join("");
+  $("#fStore").innerHTML = `<option value="">${T("كل المتاجر", "All stands")}</option>` + stores.map((s) => `<option value="${esc(s.slug)}">${esc(s.name)}</option>`).join("");
   $("#sizeFilter").innerHTML = SIZES.map((s) => `<button data-size="${s}">${s}</button>`).join("");
   $$("#sizeFilter button").forEach((b) => b.addEventListener("click", () => {
     state.size = state.size === b.dataset.size ? "" : b.dataset.size;

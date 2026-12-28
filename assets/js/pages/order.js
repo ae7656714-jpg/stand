@@ -1,4 +1,5 @@
 import { mountLayout } from "../layout.js";
+import { T } from "../i18n.js";
 import { money, esc, $, icons } from "../util.js";
 import { whatsappOrderLink } from "../notify.js";
 
@@ -10,11 +11,11 @@ try { payload = JSON.parse(sessionStorage.getItem("stand.lastOrder") || "null");
 
 if (!payload) {
   el.innerHTML = `<div class="card confirm-card">
-    <h1 style="font-size:22px">مفيش طلب نعرضه</h1>
-    <p class="muted small">لو لسه طلبت، هتلاقي رقم الطلب في رسالة الواتساب. تقدر تتابع الطلب برقمه.</p>
+    <h1 style="font-size:22px">${T("مفيش طلب نعرضه", "No order to show")}</h1>
+    <p class="muted small">${T("لو لسه طلبت، هتلاقي رقم الطلب في رسالة الواتساب. تقدر تتابع الطلب برقمه.", "If you just ordered, the order number is in your WhatsApp message. You can track it any time.")}</p>
     <div class="row" style="justify-content:center;gap:8px">
-      <a class="btn" href="index.html">الرئيسية</a>
-      <a class="btn btn-outline" href="track.html">تتبع طلب</a>
+      <a class="btn" href="index.html">${T("الرئيسية", "Home")}</a>
+      <a class="btn btn-outline" href="track.html">${T("تتبع طلب", "Track order")}</a>
     </div>
   </div>`;
 } else {
@@ -23,7 +24,7 @@ if (!payload) {
   <div class="card confirm-card">
     <div class="confirm-icon">${icons.check}</div>
     <h1 style="font-size:24px">تم استلام طلبك ✓</h1>
-    <p class="muted small">هنكلمك على واتساب على ${esc(payload.customer.phone)} لتأكيد التفاصيل قبل الشحن.</p>
+    <p class="muted small">${T("هنكلمك على واتساب على", "We will message you on WhatsApp at")} ${esc(payload.customer.phone)} ${T("لتأكيد التفاصيل قبل الشحن.", "to confirm the details before shipping.")}</p>
     <div>${numbers.map((n) => `<div class="order-number">${esc(n)}</div>`).join(" ")}</div>
     <div class="card" style="text-align:start;padding:14px;background:var(--surface-2);border:0">
       ${payload.orders.map((o) => `
@@ -32,11 +33,11 @@ if (!payload) {
           ${(o.items || []).map((i) => `<div class="row-between small"><span>${esc(i.title)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
         </div>`).join("")}
       <hr class="divider">
-      <div class="row-between bold" style="margin-top:8px"><span>الإجمالي</span><span>${money(payload.total)}</span></div>
-      <div class="tiny muted" style="margin-top:6px">الدفع عند الاستلام</div>
+      <div class="row-between bold" style="margin-top:8px"><span>${T("الإجمالي", "Total")}</span><span>${money(payload.total)}</span></div>
+      <div class="tiny muted" style="margin-top:6px">${T("الدفع عند الاستلام", "Cash on delivery")}</div>
     </div>
-    <a class="btn btn-lg btn-block" href="${esc(whatsappOrderLink(payload))}" target="_blank" rel="noopener">${icons.whatsapp} ابعت التفاصيل على واتساب</a>
-    <a class="btn btn-outline btn-block" href="track.html">تتبع الطلب</a>
-    <a class="link small muted" href="index.html">رجوع للرئيسية</a>
+    <a class="btn btn-lg btn-block" href="${esc(whatsappOrderLink(payload))}" target="_blank" rel="noopener">${icons.whatsapp} ${T("ابعت التفاصيل على واتساب", "Send details on WhatsApp")}</a>
+    <a class="btn btn-outline btn-block" href="track.html">${T("تتبع الطلب", "Track order")}</a>
+    <a class="link small muted" href="index.html">${T("رجوع للرئيسية", "Back to home")}</a>
   </div>`;
 }

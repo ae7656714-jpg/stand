@@ -1,8 +1,12 @@
 /* ==========================================================================
    كروت المتاجر والمنتجات والمناطق
    ========================================================================== */
-import { esc, money, cart, toast, icons } from "./util.js";
+import { esc, money, cart, toast, icons, cityLabel, sizeLabel } from "./util.js";
+import { T } from "./i18n.js";
 import { disc } from "./db.js";
+import { isAr } from "./i18n.js";
+const pTitle = (p) => (!isAr && p.title_en) ? p.title_en : p.title;
+const sName = (s) => (!isAr && s.name_en) ? s.name_en : s.name;
 
 export function productCard(p) {
   const off = disc(p);
@@ -11,19 +15,19 @@ export function productCard(p) {
   return `
   <article class="product-card">
     <a class="product-media" href="product.html?id=${encodeURIComponent(p.id)}">
-      <img src="${esc(p.image_url || "assets/img/products/p01.webp")}" alt="${esc(p.title)}" loading="lazy">
+      <img src="${esc(p.image_url || "assets/img/products/p01.webp")}" alt="${esc(pTitle(p))}" loading="lazy">
       ${off ? `<span class="product-tag">${off}% OFF</span>` : ""}
-      ${out ? `<span class="product-tag out">نفد</span>` : ""}
-      <button class="quick-add" data-quick="${esc(p.id)}" type="button">${icons.cart} أضف للسلة</button>
+      ${out ? `<span class="product-tag out">${T("نفد", "SOLD OUT")}</span>` : ""}
+      <button class="quick-add" data-quick="${esc(p.id)}" type="button">${icons.cart} ${T("أضف للسلة", "Add to cart")}</button>
     </a>
     <div class="product-info">
-      ${p.store_name_en ? `<span class="store">${esc(p.store_name_en)}</span>` : (p.store_name ? `<span class="store">${esc(p.store_name)}</span>` : "")}
-      <a class="name" href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a>
+      ${p.store_name ? `<span class="store">${esc(!isAr && p.store_name_en ? p.store_name_en : p.store_name)}</span>` : ""}
+      <a class="name" href="product.html?id=${encodeURIComponent(p.id)}">${esc(pTitle(p))}</a>
       <div class="price-line">
         <span class="price">${money(p.price)}</span>
         ${off ? `<span class="price-old">${money(p.compare_at_price)}</span>` : ""}
       </div>
-      ${sizes.length ? `<div class="sizes-inline">${sizes.map((s) => `<span class="size-dot">${esc(s)}</span>`).join("")}</div>` : ""}
+      ${sizes.length ? `<div class="sizes-inline">${sizes.map((s) => `<span class="size-dot">${esc(sizeLabel(s))}</span>`).join("")}</div>` : ""}
     </div>
   </article>`;
 }
@@ -32,12 +36,12 @@ export function storeCard(s) {
   return `
   <a class="store-card" href="store.html?slug=${encodeURIComponent(s.slug)}">
     <div class="store-cover">
-      <img src="${esc(s.cover_url || "assets/img/products/p01.webp")}" alt="${esc(s.name)}" loading="lazy">
-      ${s.product_count != null ? `<span class="store-badge">${s.product_count} منتج</span>` : ""}
+      <img src="${esc(s.cover_url || "assets/img/products/p01.webp")}" alt="${esc(sName(s))}" loading="lazy">
+      ${s.product_count != null ? `<span class="store-badge">${s.product_count} ${T("منتج", "items")}</span>` : ""}
     </div>
     <div class="store-meta">
-      <h3>${esc(s.name)}</h3>
-      <span class="city">${icons.pin}<span>${esc([s.area, s.city].filter(Boolean).join(" · "))}</span></span>
+      <h3>${esc(sName(s))}</h3>
+      <span class="city">${icons.pin}<span>${esc([!isAr && s.area_en ? s.area_en : s.area, cityLabel(s.city)].filter(Boolean).join(" · "))}</span></span>
     </div>
   </a>`;
 }
@@ -47,11 +51,11 @@ export function areaCard(a) {
   const href = soon ? "javascript:void(0)" : `area.html?slug=${encodeURIComponent(a.slug)}`;
   return `
   <a class="area-card" href="${href}" ${soon ? 'aria-disabled="true"' : ""}>
-    <img src="${esc(a.image_url || "assets/img/products/p01.webp")}" alt="${esc(a.name_ar)}" loading="lazy">
-    ${soon ? `<span class="soon">قريبًا</span>` : ""}
+    <img src="${esc(a.image_url || "assets/img/products/p01.webp")}" alt="${esc(!isAr && a.name_en ? a.name_en : a.name_ar)}" loading="lazy">
+    ${soon ? `<span class="soon">${T("قريبًا", "Coming soon")}</span>` : ""}
     <div class="body">
-      <b>${esc(a.name_ar)}</b>
-      <span>${soon ? "بنضيف ستاندات قريب" : `${a.store_count || 0} ستاند · استكشف`} ${icons.arrow}</span>
+      <b>${esc(!isAr && a.name_en ? a.name_en : a.name_ar)}</b>
+      <span>${soon ? T("بنضيف ستاندات قريب", "Stands coming soon") : `${a.store_count || 0} ${T("ستاند", "stands")} · ${T("استكشف", "Explore")}`} ${icons.arrow}</span>
     </div>
   </a>`;
 }
@@ -61,8 +65,8 @@ export function azRow(s) {
   <a class="az-row" href="store.html?slug=${encodeURIComponent(s.slug)}">
     <img src="${esc(s.logo_url || s.cover_url || "")}" alt="" loading="lazy">
     <div class="t">
-      <b>${esc(s.name)}</b>
-      <span>${esc([s.area, s.city].filter(Boolean).join(" · "))} · ${s.product_count || 0} منتج</span>
+      <b>${esc(sName(s))}</b>
+      <span>${esc([!isAr && s.area_en ? s.area_en : s.area, cityLabel(s.city)].filter(Boolean).join(" · "))} · ${s.product_count || 0} ${T("منتج", "items")}</span>
     </div>
     <span class="go">${icons.chevron}</span>
   </a>`;
@@ -86,7 +90,7 @@ export function bindQuickAdd(root, products) {
         size: (p.sizes || [])[0] || "", color: (p.colors || [])[0] || "",
         image_url: p.image_url
       });
-      toast("تمت الإضافة للسلة", "ok");
+      toast(T("تمت الإضافة للسلة", "Added to cart"), "ok");
     });
   });
 }

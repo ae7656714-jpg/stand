@@ -1,11 +1,20 @@
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
+import { T, isAr } from "../i18n.js";
 import { cart, money, esc, $, toast, icons, CFG } from "../util.js";
 import { whatsappOrderLink, sendEmailCopy } from "../notify.js";
 
 mountLayout("");
 
 const form = $("#checkoutForm");
+
+/* المحافظات من إعدادات الموقع — مكان واحد */
+(function fillCities() {
+  const sel = $("#city");
+  const cities = (CFG.serviceCities && CFG.serviceCities.length) ? CFG.serviceCities : [{ ar: "القاهرة", en: "Cairo" }];
+  sel.innerHTML = `<option value="">${T("اختار", "Select")}</option>` +
+    cities.map((c) => `<option value="${isAr ? c.ar : c.en}" data-ar="${c.ar}" data-en="${c.en}">${isAr ? c.ar : c.en}</option>`).join("");
+})();
 const summary = $("#summary");
 
 function renderSummary() {
@@ -14,23 +23,23 @@ function renderSummary() {
   const shipping = Number(CFG.shippingFlat || 0);
   summary.innerHTML = `
     <div class="card card-pad" style="display:grid;gap:12px">
-      <h3>ملخص الطلب</h3>
+      <h3>${T("ملخص الطلب", "Order summary")}</h3>
       ${groups.map((g) => `
         <div style="display:grid;gap:8px">
-          <div class="tiny muted">${esc(g.store_name || "متجر")}</div>
+          <div class="tiny muted">${esc(g.store_name || T("متجر", "Stand"))}</div>
           ${g.items.map((i) => `
             <div class="mini-item">
               <img src="${esc(i.image_url || "")}" alt="">
-              <div class="t"><div>${esc(i.title)}</div><div class="tiny muted">${esc([i.size, i.color].filter(Boolean).join(" · "))} · ${i.qty} قطعة</div></div>
+              <div class="t"><div>${esc(i.title)}</div><div class="tiny muted">${esc([i.size, i.color].filter(Boolean).join(" · "))} · ${i.qty} ${T("قطعة", "pcs")}</div></div>
               <div class="small bold nowrap">${money(i.price * i.qty)}</div>
             </div>`).join("")}
         </div>`).join("")}
       <hr class="divider">
-      <div class="summary-row"><span>المنتجات</span><span>${money(subtotal)}</span></div>
-      <div class="summary-row"><span>الشحن</span><span>${shipping ? money(shipping) : "مجاني"}</span></div>
-      <div class="summary-row total"><span>الإجمالي</span><span>${money(subtotal + shipping)}</span></div>
-      <button class="btn btn-lg btn-block" type="submit" id="submitBtn">تأكيد الطلب</button>
-      <div class="summary-note">${icons.whatsapp}<span>بعد التأكيد هيتبعت لك/لينا رسالة واتساب فيها تفاصيل الطلب، والطلب بيتسجل في النظام.</span></div>
+      <div class="summary-row"><span>${T("المنتجات", "Items")}</span><span>${money(subtotal)}</span></div>
+      <div class="summary-row"><span>${T("الشحن", "Shipping")}</span><span>${shipping ? money(shipping) : T("مجاني", "Free")}</span></div>
+      <div class="summary-row total"><span>${T("الإجمالي", "Total")}</span><span>${money(subtotal + shipping)}</span></div>
+      <button class="btn btn-lg btn-block" type="submit" id="submitBtn">${T("تأكيد الطلب", "Place order")}</button>
+      <div class="summary-note">${icons.whatsapp}<span>${T("بعد التأكيد هيتبعت رسالة واتساب فيها تفاصيل الطلب، والطلب بيتسجل في النظام.", "After confirming, the order is saved and sent to us on WhatsApp.")}</span></div>
     </div>`;
 }
 
@@ -53,11 +62,11 @@ form.addEventListener("submit", async (e) => {
   const notes = $("#notes").value.trim();
 
   if (!customer.name || !customer.phone || !customer.city || !customer.address) {
-    toast("كمّل بيانات التوصيل الأول", "err");
+    toast(T("كمّل بيانات التوصيل الأول", "Fill in the delivery details"), "err");
     return;
   }
   if (!/^0?1[0-9]{9}$/.test(customer.phone.replace(/\s/g, ""))) {
-    toast("رقم الموبايل مش صحيح", "err");
+    toast(T("رقم الموبايل مش صحيح", "Phone number looks wrong"), "err");
     return;
   }
 
@@ -65,7 +74,7 @@ form.addEventListener("submit", async (e) => {
   const waTab = window.open("", "_blank");
 
   btn.disabled = true;
-  btn.textContent = "بنسجل الطلب…";
+  btn.textContent = T("بنسجل الطلب…", "Placing order…");
   try {
     const groups = cart.groups();
     const created = [];
@@ -102,8 +111,8 @@ form.addEventListener("submit", async (e) => {
   } catch (err) {
     if (waTab) waTab.close();
     console.error(err);
-    toast("حصلت مشكلة في تسجيل الطلب: " + (err.message || ""), "err");
+    toast(T("حصلت مشكلة في تسجيل الطلب", "Could not place the order") + ": " + (err.message || ""), "err");
     btn.disabled = false;
-    btn.textContent = "تأكيد الطلب";
+    btn.textContent = T("تأكيد الطلب", "Place order");
   }
 });
