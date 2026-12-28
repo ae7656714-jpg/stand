@@ -149,7 +149,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .hero-body { position: relative; z-index: 2; max-width: 560px; display: grid; gap: 12px; }
 .eyebrow {
-  display: inline-flex; align-items: center; gap: 7px; align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 7px; justify-self: start; align-self: start;
   padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
   background: rgba(255,255,255,.14); color: #fff; backdrop-filter: blur(6px);
   border: 1px solid rgba(255,255,255,.18);
