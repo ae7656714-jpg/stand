@@ -1,0 +1,293 @@
+/* ==========================================================================
+   وضع العرض التجريبي — بيانات محفوظة في متصفحك فقط
+   (بيشتغل تلقائيًا لحد ما تحط بيانات Supabase في config.js)
+   ========================================================================== */
+
+export const CATEGORIES = [
+  { slug: "dresses", name_ar: "فساتين", sort_order: 1 },
+  { slug: "abayas", name_ar: "عبايات", sort_order: 2 },
+  { slug: "tops", name_ar: "بلوزات وتوب", sort_order: 3 },
+  { slug: "shirts", name_ar: "قمصان رجالي", sort_order: 4 },
+  { slug: "shoes", name_ar: "أحذية", sort_order: 5 },
+  { slug: "bags", name_ar: "شنط", sort_order: 6 },
+  { slug: "accessories", name_ar: "إكسسوارات", sort_order: 7 },
+  { slug: "kids", name_ar: "أطفال", sort_order: 8 }
+];
+
+const S = (id, name, slug, city, area, desc, cover, logo, phone) => ({
+  id, name, slug, city, area, description: desc, cover_url: cover, logo_url: logo,
+  phone, whatsapp: phone, is_active: true, sort_order: 0, created_at: new Date().toISOString()
+});
+
+const STORES = [
+  S("st-nour", "ستاند نور", "nour", "القاهرة", "مدينة نصر",
+    "فساتين وسواريهات ومناسبات — قطع محدودة بتتغير كل أسبوع.", "assets/img/products/p01.webp", "assets/img/products/p05.webp", "01001234567"),
+  S("st-abaya", "بيت العبايات", "abaya-house", "القاهرة", "مصر الجديدة",
+    "عبايات خليجي وسادة وشغل يد — مقاسات من S لـ 3XL.", "assets/img/products/p02.webp", "assets/img/products/p03.webp", "01112345678"),
+  S("st-trendz", "تريندز رجالي", "trendz", "القاهرة", "المعادي",
+    "قمصان وتيشيرتات رجالي بأسعار الجملة.", "assets/img/products/p11.webp", "assets/img/products/p13.webp", "01223456789"),
+  S("st-safa", "أزياء الصفا", "elsafa", "الإسكندرية", "سموحة",
+    "كاجوال بناتي — توبات وفساتين صيفي.", "assets/img/products/p04.webp", "assets/img/products/p08.webp", "01034567890"),
+  S("st-kids", "كيدز ستاند", "kids-stand", "الجيزة", "الدقي",
+    "ملابس أطفال من سنة لـ 12 سنة.", "assets/img/products/p07.webp", "assets/img/products/p09.webp", "01145678901"),
+  S("st-khatwa", "خطوة ستاند", "khatwa", "القاهرة", "المهندسين",
+    "أحذية وشنط ونظارات — ماركات محلية ومستوردة.", "assets/img/products/p17.webp", "assets/img/products/p22.webp", "01256789012")
+];
+
+let n = 0;
+const P = (store_id, title, cat, price, compare, sizes, colors, img, desc) => ({
+  id: "pr-" + String(++n).padStart(2, "0"),
+  store_id, title, category_slug: cat, price, compare_at_price: compare || null,
+  sizes, colors, image_url: img, images: [img], description: desc || "",
+  is_active: true, stock: 10, created_at: new Date(Date.now() - n * 3600_000).toISOString()
+});
+
+const PRODUCTS = [
+  P("st-nour", "فستان سواريه بطبعات", "dresses", 1450, 1800, ["S", "M", "L", "XL"], ["أسود", "نبيتي"], "assets/img/products/p01.webp", "فستان سواريه بقماش ستان ثقيل، مبطّن من الداخل، مناسب للأفراح والمناسبات."),
+  P("st-nour", "فستان كورسيه أسود", "dresses", 1250, null, ["S", "M", "L"], ["أسود", "بني"], "assets/img/products/p02.webp", "كورسيه بتفاصيل جلد وشكير منفصل، قماش مرن مريح."),
+  P("st-nour", "فستان قصير أسود", "dresses", 990, 1150, ["S", "M", "L"], ["أسود"], "assets/img/products/p03.webp", "فستان قصير كلاسيك، يصلح للخروجات المسائية."),
+  P("st-nour", "فستان منقط أبيض", "dresses", 780, null, ["M", "L", "XL"], ["أبيض", "بيج"], "assets/img/products/p04.webp", "فستان صيفي خفيف بمنقط، قماش قطن."),
+  P("st-abaya", "عباية سادة سوداء", "abayas", 950, 1200, ["S", "M", "L", "XL", "2XL"], ["أسود"], "assets/img/products/p02.webp", "عباية سادة بقماش كريب ياباني، واسعة ومريحة."),
+  P("st-abaya", "عباية كلوش مطرزة", "abayas", 1350, null, ["M", "L", "XL"], ["أسود", "كحلي"], "assets/img/products/p01.webp", "عباية كلوش بتطريز على الأكمام."),
+  P("st-abaya", "عباية كم واسع", "abayas", 1100, 1290, ["S", "M", "L"], ["أسود", "رمادي غامق"], "assets/img/products/p03.webp", "عباية بكم واسع وقصة عصرية."),
+  P("st-safa", "بلوزة فروك أزرق", "tops", 450, 550, ["S", "M", "L"], ["أزرق", "أبيض"], "assets/img/products/p06.webp", "بلوزة فروك بأكمام قصيرة، قماش مطرز."),
+  P("st-safa", "فستان رمادي كلاسيك", "dresses", 620, null, ["M", "L"], ["رمادي", "أسود"], "assets/img/products/p08.webp", "فستان بقصة مستقيمة ولون هادي."),
+  P("st-safa", "توب قصير", "tops", 340, 420, ["S", "M", "L"], ["أبيض", "وردي"], "assets/img/products/p09.webp", "توب قطني قصير، يصلح تحت الجاكيت."),
+  P("st-safa", "فستان ترتان", "dresses", 720, null, ["S", "M", "L"], ["أحمر", "أخضر"], "assets/img/products/p10.webp", "فستان ترتان بقصة واسعة من تحت."),
+  P("st-trendz", "قميص كاروهات أزرق", "shirts", 540, 650, ["M", "L", "XL", "2XL"], ["أزرق", "كحلي"], "assets/img/products/p11.webp", "قميص كاروهات قطن، مناسب للشغل واللبس اليومي."),
+  P("st-trendz", "تيشيرت أسود مطبوع", "shirts", 290, null, ["M", "L", "XL"], ["أسود"], "assets/img/products/p12.webp", "تيشيرت قطن 100% بطبعة أمامية."),
+  P("st-trendz", "قميص بلايد رجالي", "shirts", 610, 720, ["M", "L", "XL"], ["أحمر", "رمادي"], "assets/img/products/p13.webp", "قميص بلايد بقماش دافئ."),
+  P("st-trendz", "قميص نص كم", "shirts", 480, null, ["M", "L", "XL", "2XL"], ["بيج", "أزرق فاتح"], "assets/img/products/p14.webp", "قميص نص كم كتان، مريح في الصيف."),
+  P("st-trendz", "قميص شيك رجالي", "shirts", 520, 600, ["M", "L", "XL"], ["أبيض", "كحلي"], "assets/img/products/p15.webp", "قميص سادة بقصة slim fit."),
+  P("st-kids", "فستان بناتي صيفي", "kids", 390, 470, ["2-3 سنين", "4-5 سنين", "6-7 سنين"], ["وردي", "أبيض"], "assets/img/products/p07.webp", "فستان قطن بناتي بأكمام كتف."),  P("st-kids", "طقم بناتي كاجوال", "kids", 450, null, ["3-4 سنين", "5-6 سنين"], ["أزرق فاتح", "وردي"], "assets/img/products/p06.webp", "طقم قطعتين قطن."),
+  P("st-khatwa", "شيبشيب بني", "shoes", 320, null, ["38", "39", "40", "41"], ["بني", "أسود"], "assets/img/products/p16.webp", "شيبشيب جلد صناعي، نعل مريح."),
+  P("st-khatwa", "كعب كلاسيك", "shoes", 690, 850, ["36", "37", "38", "39"], ["أسود", "بيج"], "assets/img/products/p17.webp", "كعب متوسط الارتفاع مناسب للمناسبات."),
+  P("st-khatwa", "حذاء ذهبي", "shoes", 750, null, ["37", "38", "39"], ["ذهبي"], "assets/img/products/p18.webp", "حذاء سهرة لامع بكعب رفيع."),
+  P("st-khatwa", "حذاء أحمر", "shoes", 560, 640, ["36", "37", "38"], ["أحمر"], "assets/img/products/p20.webp", "حذاء كلاسيك بلون أحمر."),
+  P("st-khatwa", "شنطة يد أزرق", "bags", 850, null, ["مقاس واحد"], ["أزرق"], "assets/img/products/p21.webp", "شنطة يد بحزام كتف قابل للفك."),
+  P("st-khatwa", "شنطة جلد كلاسيك", "bags", 990, 1150, ["مقاس واحد"], ["بني", "أسود"], "assets/img/products/p22.webp", "شنطة جلد طبيعي بتفاصيل معدنية."),
+  P("st-khatwa", "باك باك أبيض", "bags", 640, null, ["مقاس واحد"], ["أبيض"], "assets/img/products/p24.webp", "باك باك صغير للخروجات."),
+  P("st-khatwa", "نظارة شمس سوداء", "accessories", 380, 450, ["مقاس واحد"], ["أسود"], "assets/img/products/p26.webp", "نظارة شمس بحماية UV400."),
+  P("st-khatwa", "نظارة كلاسيك", "accessories", 420, null, ["مقاس واحد"], ["بني", "أسود"], "assets/img/products/p27.webp", "نظارة بإطار معدني خفيف."),
+  P("st-khatwa", "نظارة سهرة", "accessories", 300, 380, ["مقاس واحد"], ["فضي"], "assets/img/products/p29.webp", "نظارة بإطار لامع."),
+  P("st-khatwa", "شنطة يد سوداء", "bags", 780, null, ["مقاس واحد"], ["أسود"], "assets/img/products/p25.webp", "شنطة يد سوداء بسحاب."),
+  P("st-khatwa", "حذاء بامبي", "shoes", 430, 500, ["37", "38", "39", "40"], ["بيج"], "assets/img/products/p19.webp", "حذاء مسطح مريح للاستخدام اليومي.")
+];
+
+const ORDER_SEED = [
+  {
+    id: "or-1", order_number: "ST-261227-1001", store_id: "st-nour", store_name: "ستاند نور",
+    customer_name: "منة عبد الرحمن", customer_phone: "01098765432", customer_city: "القاهرة",
+    customer_address: "12 شارع عباس العقاد، مدينة نصر، الدور 3", notes: "لو مفيش مقاس M هات L",
+    payment_method: "cod", subtotal: 1450, shipping: 0, total: 1450, status: "new",
+    created_at: new Date(Date.now() - 2 * 3600_000).toISOString(),
+    items: [{ title: "فستان سواريه أسود", price: 1450, qty: 1, size: "M", color: "أسود", image_url: "assets/img/products/p01.webp" }]
+  },
+  {
+    id: "or-2", order_number: "ST-261227-1002", store_id: "st-khatwa", store_name: "خطوة ستاند",
+    customer_name: "كريم مصطفى", customer_phone: "01122334455", customer_city: "الجيزة",
+    customer_address: "8 شارع التحرير، الدقي، الدور الأول", notes: "",
+    payment_method: "cod", subtotal: 1300, shipping: 0, total: 1300, status: "confirmed",
+    created_at: new Date(Date.now() - 26 * 3600_000).toISOString(),
+    items: [
+      { title: "شنطة جلد كلاسيك", price: 990, qty: 1, size: "مقاس واحد", color: "بني", image_url: "assets/img/products/p22.webp" },
+      { title: "شيبشيب بني", price: 320, qty: 1, size: "41", color: "بني", image_url: "assets/img/products/p16.webp" }
+    ]
+  },
+  {
+    id: "or-3", order_number: "ST-261226-1003", store_id: "st-trendz", store_name: "تريندز رجالي",
+    customer_name: "أحمد سيد", customer_phone: "01233445566", customer_city: "الإسكندرية",
+    customer_address: "شارع فؤاد، سموحة، عمارة 5", notes: "يتصل قبل التوصيل",
+    payment_method: "cod", subtotal: 1150, shipping: 0, total: 1150, status: "delivered",
+    created_at: new Date(Date.now() - 50 * 3600_000).toISOString(),
+    items: [{ title: "قميص كاروهات أزرق", price: 540, qty: 1, size: "L", color: "أزرق", image_url: "assets/img/products/p11.webp" },
+            { title: "قميص بلايد رجالي", price: 610, qty: 1, size: "XL", color: "أحمر", image_url: "assets/img/products/p13.webp" }]
+  }
+];
+
+/* ---------------------------------------------------------------- backend */
+const LS_KEY = "stand.demo.v3";
+const AUTH_KEY = "stand.demo.auth";
+
+export class DemoDB {
+  constructor() {
+    this.mode = "demo";
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      try { this.data = JSON.parse(raw); } catch { this.data = null; }
+    }
+    if (!this.data || !this.data.stores) {
+      this.data = { stores: STORES, products: PRODUCTS, orders: ORDER_SEED, seq: 1004 };
+      this.persist();
+    }
+  }
+  persist() { localStorage.setItem(LS_KEY, JSON.stringify(this.data)); }
+  reset() { localStorage.removeItem(LS_KEY); localStorage.removeItem(AUTH_KEY); location.reload(); }
+
+  /* --- قراءة --- */
+  async categories() { return CATEGORIES.slice().sort((a, b) => a.sort_order - b.sort_order); }
+
+  async stores({ q = "", includeInactive = false } = {}) {
+    const term = q.trim().toLowerCase();
+    return this.data.stores
+      .filter((s) => (includeInactive || s.is_active))
+      .filter((s) => !term || (s.name + " " + s.city + " " + (s.area || "")).toLowerCase().includes(term))
+      .map((s) => ({ ...s, product_count: this.data.products.filter((p) => p.store_id === s.id && p.is_active).length }));
+  }
+
+  async storeBySlug(slug) { return this.data.stores.find((s) => s.slug === slug) || null; }
+
+  async products({ storeId, q = "", category = "", sort = "new", limit = 0, includeInactive = false } = {}) {
+    const term = q.trim().toLowerCase();
+    let list = this.data.products.filter((p) => (includeInactive || p.is_active));
+    if (storeId) list = list.filter((p) => p.store_id === storeId);
+    if (category) list = list.filter((p) => p.category_slug === category);
+    if (term) list = list.filter((p) => (p.title + " " + (p.description || "")).toLowerCase().includes(term));
+    const storeName = (id) => (this.data.stores.find((s) => s.id === id) || {}).name || "";
+    list = list.map((p) => ({ ...p, store_name: storeName(p.store_id) }));
+    if (sort === "price_asc") list.sort((a, b) => a.price - b.price);
+    else if (sort === "price_desc") list.sort((a, b) => b.price - a.price);
+    else list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    return limit ? list.slice(0, limit) : list;
+  }
+
+  async productById(id) {
+    const p = this.data.products.find((x) => x.id === id);
+    if (!p) return null;
+    const store = this.data.stores.find((s) => s.id === p.store_id);
+    return { ...p, store_name: store?.name, store_slug: store?.slug, store_city: store?.city };
+  }
+
+  async featured(limit = 8) { return this.products({ limit }); }
+
+  /* --- طلبات --- */
+  async createOrder({ storeId, customer, items, notes = "" }) {
+    const store = this.data.stores.find((s) => s.id === storeId);
+    if (!store) throw new Error("المتجر غير موجود");
+    let subtotal = 0;
+    const lines = items.map((it) => {
+      const p = this.data.products.find((x) => x.id === it.product_id);
+      const price = p ? Number(p.price) : Number(it.price || 0);
+      subtotal += price * it.qty;
+      return {
+        product_id: it.product_id, title: p ? p.title : it.title, price, qty: it.qty,
+        size: it.size || null, color: it.color || null, image_url: p ? p.image_url : it.image_url
+      };
+    });
+    const d = new Date();
+    const ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    const order = {
+      id: "or-" + Date.now(), order_number: `ST-${ymd}-${this.data.seq++}`,
+      store_id: storeId, store_name: store.name,
+      customer_name: customer.name, customer_phone: customer.phone, customer_city: customer.city,
+      customer_address: customer.address, notes, payment_method: "cod",
+      subtotal, shipping: 0, total: subtotal, status: "new", created_at: new Date().toISOString(), items: lines
+    };
+    this.data.orders.unshift(order);
+    this.persist();
+    return { order_number: order.order_number, total: order.total, store_name: store.name, id: order.id };
+  }
+
+  async orderByNumber(number, phone) {
+    const digits = (s) => String(s || "").replace(/\D/g, "").slice(-9);
+    return this.data.orders.find((o) => o.order_number.toLowerCase() === String(number).trim().toLowerCase() && digits(o.customer_phone) === digits(phone)) || null;
+  }
+
+  /* --- إدارة --- */
+  async listOrders({ status = "", q = "" } = {}) {
+    const term = q.trim().toLowerCase();
+    return this.data.orders
+      .filter((o) => !status || o.status === status)
+      .filter((o) => !term || (o.order_number + " " + o.customer_name + " " + o.customer_phone + " " + (o.store_name || "")).toLowerCase().includes(term))
+      .slice()
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  }
+  async setOrderStatus(id, status) {
+    const o = this.data.orders.find((x) => x.id === id);
+    if (o) { o.status = status; this.persist(); }
+    return o;
+  }
+
+  async saveStore(data) {
+    if (data.id) {
+      const s = this.data.stores.find((x) => x.id === data.id);
+      Object.assign(s, data);
+    } else {
+      this.data.stores.push({
+        ...data, id: "st-" + Date.now(), is_active: data.is_active !== false,
+        created_at: new Date().toISOString(), sort_order: this.data.stores.length
+      });
+    }
+    this.persist();
+  }
+  async deleteStore(id) {
+    this.data.stores = this.data.stores.filter((s) => s.id !== id);
+    this.data.products = this.data.products.filter((p) => p.store_id !== id);
+    this.persist();
+  }
+
+  async saveProduct(data) {
+    if (data.id) {
+      const p = this.data.products.find((x) => x.id === data.id);
+      Object.assign(p, data);
+    } else {
+      this.data.products.unshift({
+        ...data, id: "pr-" + Date.now(), is_active: data.is_active !== false,
+        created_at: new Date().toISOString()
+      });
+    }
+    this.persist();
+  }
+  async deleteProduct(id) {
+    this.data.products = this.data.products.filter((p) => p.id !== id);
+    this.persist();
+  }
+
+  async stats() {
+    const orders = this.data.orders;
+    return {
+      stores: this.data.stores.length,
+      products: this.data.products.length,
+      orders: orders.length,
+      newOrders: orders.filter((o) => o.status === "new").length,
+      revenue: orders.filter((o) => o.status === "delivered").reduce((s, o) => s + Number(o.total), 0),
+      pendingValue: orders.filter((o) => o.status !== "cancelled" && o.status !== "delivered").reduce((s, o) => s + Number(o.total), 0)
+    };
+  }
+
+  /* --- صور: في الوضع التجريبي بنصغّر الصورة ونحفظها في المتصفح --- */
+  async uploadImage(file) {
+    const dataUrl = await new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = rej;
+      fr.readAsDataURL(file);
+    });
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = dataUrl;
+    });
+    const max = 900;
+    const scale = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  }
+
+  /* --- دخول الإدارة (تجريبي) --- */
+  async signIn(email, password) {
+    if (String(email).trim().toLowerCase() !== "admin@stand.demo" || password !== "123456") {
+      throw new Error("بيانات الدخول التجريبية: admin@stand.demo / 123456");
+    }
+    localStorage.setItem(AUTH_KEY, JSON.stringify({ email: "admin@stand.demo", role: "admin" }));
+    return { email: "admin@stand.demo", role: "admin" };
+  }
+  async signOut() { localStorage.removeItem(AUTH_KEY); }
+  async currentUser() {
+    try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch { return null; }
+  }
+}

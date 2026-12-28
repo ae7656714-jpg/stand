@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إتمام الطلب — ستاند</title>
+<meta name="theme-color" content="#FBF8F4">
+<link rel="icon" href="assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<script src="assets/js/config.js"></script>
+<script src="assets/vendor/supabase.js" defer></script>
+</head>
+<body>
+<main class="wrap section">
+  <h1 style="font-size:clamp(24px,4vw,32px);margin-bottom:4px">إتمام الطلب</h1>
+  <p class="muted small" style="margin-bottom:18px">مش محتاج تعمل حساب — اكتب بياناتك وهنكلمك على واتساب لتأكيد الطلب.</p>
+  <form id="checkoutForm" class="checkout-layout">
+    <div class="card card-pad stack">
+      <h3>بيانات التوصيل</h3>
+      <div class="form-grid two">
+        <div class="field"><label for="name">الاسم بالكامل</label><input class="input" id="name" required placeholder="مثال: أحمد محمد"></div>
+        <div class="field"><label for="phone">رقم الموبايل (واتساب)</label><input class="input" id="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      </div>
+      <div class="form-grid two">
+        <div class="field"><label for="city">المحافظة</label>
+          <select class="select" id="city" required>
+            <option value="">اختار</option>
+            <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>القليوبية</option>
+            <option>الدقهلية</option><option>الشرقية</option><option>المنوفية</option><option>الغربية</option>
+            <option>البحيرة</option><option>كفر الشيخ</option><option>دمياط</option><option>بورسعيد</option>
+            <option>الإسماعيلية</option><option>السويس</option><option>الفيوم</option><option>بني سويف</option>
+            <option>المنيا</option><option>أسيوط</option><option>سوهاج</option><option>قنا</option>
+            <option>الأقصر</option><option>أسوان</option><option>البحر الأحمر</option><option>مطروح</option>
+            <option>شمال سيناء</option><option>جنوب سيناء</option><option>الوادي الجديد</option>
+          </select>
+        </div>
+        <div class="field"><label for="area">المنطقة / الحي</label><input class="input" id="area" placeholder="مثال: مدينة نصر"></div>
+      </div>
+      <div class="field"><label for="address">العنوان بالتفصيل</label><textarea class="textarea" id="address" required placeholder="اسم الشارع، رقم العمارة، الدور، الشقة، وأي علامة مميزة"></textarea></div>
+      <div class="field"><label for="notes">ملاحظات (اختياري)</label><textarea class="textarea" id="notes" placeholder="أي حاجة تحب تقولها للمتجر"></textarea></div>
+      <div>
+        <div class="option-label">طريقة الدفع</div>
+        <div class="pay-option">
+          <span class="radio"></span>
+          <div><div class="bold">الدفع عند الاستلام</div><div class="small muted">تدفع كاش للمندوب لما الطلب يوصلك</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="summary" id="summary"></div>
+  </form>
+</main>
+<script type="module" src="assets/js/pages/checkout.js"></script>
+</body>
+</html>

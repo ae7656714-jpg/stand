@@ -1,0 +1,200 @@
+/* ==========================================================================
+   طبقة البيانات — Supabase في الوضع الحقيقي، أو بيانات تجريبية في المتصفح
+   ========================================================================== */
+import { CFG } from "./util.js";
+import { DemoDB, CATEGORIES } from "./demo.js";
+
+const url = (CFG.supabaseUrl || "").trim();
+const key = (CFG.supabaseAnonKey || "").trim();
+const wantDemo = CFG.demoMode === "demo" || !url || !key;
+
+/* ---------------------------------------------------------------- Supabase */
+class SupabaseDB {
+  constructor(url, key) {
+    this.mode = "live";
+    this.sb = window.supabase.createClient(url, key, {
+      auth: { persistSession: true, autoRefreshToken: true }
+    });
+  }
+
+  _client() { return this.sb; }
+
+  async categories() {
+    const { data, error } = await this.sb.from("categories").select("*").order("sort_order");
+    if (error) throw error;
+    return data || [];
+  }
+
+  async stores({ q = "", includeInactive = false } = {}) {
+    let query = this.sb.from("stores").select("*").order("sort_order").order("created_at");
+    if (!includeInactive) query = query.eq("is_active", true);
+    const { data, error } = await query;
+    if (error) throw error;
+    const { data: prods } = await this.sb.from("products").select("id, store_id").eq("is_active", true);
+    const counts = {};
+    (prods || []).forEach((p) => { counts[p.store_id] = (counts[p.store_id] || 0) + 1; });
+    const term = q.trim().toLowerCase();
+    return (data || [])
+      .filter((s) => !term || `${s.name} ${s.city || ""} ${s.area || ""}`.toLowerCase().includes(term))
+      .map((s) => ({ ...s, product_count: counts[s.id] || 0 }));
+  }
+
+  async storeBySlug(slug) {
+    const { data, error } = await this.sb.from("stores").select("*").eq("slug", slug).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async products({ storeId, q = "", category = "", sort = "new", limit = 0, includeInactive = false } = {}) {
+    let query = this.sb.from("products").select("*, stores(name, slug)");
+    if (!includeInactive) query = query.eq("is_active", true);
+    if (storeId) query = query.eq("store_id", storeId);
+    if (category) query = query.eq("category_slug", category);
+    if (q.trim()) query = query.ilike("title", `%${q.trim()}%`);
+    if (sort === "price_asc") query = query.order("price", { ascending: true });
+    else if (sort === "price_desc") query = query.order("price", { ascending: false });
+    else query = query.order("created_at", { ascending: false });
+    if (limit) query = query.limit(limit);
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data || []).map((p) => ({ ...p, store_name: p.stores?.name, store_slug: p.stores?.slug }));
+  }
+
+  async productById(id) {
+    const { data, error } = await this.sb.from("products").select("*, stores(name, slug, city)").eq("id", id).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    return { ...data, store_name: data.stores?.name, store_slug: data.stores?.slug, store_city: data.stores?.city };
+  }
+
+  async featured(limit = 8) { return this.products({ limit }); }
+
+  async createOrder({ storeId, customer, items, notes = "" }) {
+    const { data, error } = await this.sb.rpc("create_order", {
+      p_store_id: storeId,
+      p_customer: { name: customer.name, phone: customer.phone, city: customer.city, address: customer.address },
+      p_items: items.map((i) => ({ product_id: i.product_id, qty: i.qty, size: i.size, color: i.color })),
+      p_notes: notes
+    });
+    if (error) throw error;
+    const row = Array.isArray(data) ? data[0] : data;
+    return { order_number: row.order_number, total: Number(row.total) };
+  }
+
+  async orderByNumber(number, phone) {
+    const { data, error } = await this.sb.rpc("get_order", { p_number: number.trim(), p_phone: phone.trim() });
+    if (error) throw error;
+    return data || null;
+  }
+
+  /* --- إدارة --- */
+  async listOrders({ status = "", q = "" } = {}) {
+    let query = this.sb.from("orders").select("*, order_items(*), stores(name)").order("created_at", { ascending: false });
+    if (status) query = query.eq("status", status);
+    const { data, error } = await query;
+    if (error) throw error;
+    const term = q.trim().toLowerCase();
+    return (data || [])
+      .map((o) => ({ ...o, store_name: o.stores?.name, items: o.order_items || [] }))
+      .filter((o) => !term || `${o.order_number} ${o.customer_name} ${o.customer_phone} ${o.store_name || ""}`.toLowerCase().includes(term));
+  }
+
+  async setOrderStatus(id, status) {
+    const { error } = await this.sb.from("orders").update({ status }).eq("id", id);
+    if (error) throw error;
+  }
+
+  async saveStore(data) {
+    const payload = {
+      name: data.name, slug: data.slug, city: data.city || null, area: data.area || null,
+      description: data.description || null, phone: data.phone || null, whatsapp: data.whatsapp || data.phone || null,
+      logo_url: data.logo_url || null, cover_url: data.cover_url || null, is_active: data.is_active !== false
+    };
+    if (data.id) {
+      const { error } = await this.sb.from("stores").update(payload).eq("id", data.id);
+      if (error) throw error;
+    } else {
+      const { error } = await this.sb.from("stores").insert(payload);
+      if (error) throw error;
+    }
+  }
+
+  async deleteStore(id) {
+    const { error } = await this.sb.from("stores").delete().eq("id", id);
+    if (error) throw error;
+  }
+
+  async saveProduct(data) {
+    const payload = {
+      store_id: data.store_id, title: data.title, description: data.description || null,
+      category_slug: data.category_slug || null, price: Number(data.price),
+      compare_at_price: data.compare_at_price ? Number(data.compare_at_price) : null,
+      sizes: data.sizes || [], colors: data.colors || [],
+      image_url: (data.images && data.images[0]) || data.image_url || null,
+      images: data.images || [], stock: data.stock ?? null, is_active: data.is_active !== false
+    };
+    if (data.id) {
+      const { error } = await this.sb.from("products").update(payload).eq("id", data.id);
+      if (error) throw error;
+    } else {
+      const { error } = await this.sb.from("products").insert(payload);
+      if (error) throw error;
+    }
+  }
+
+  async deleteProduct(id) {
+    const { error } = await this.sb.from("products").delete().eq("id", id);
+    if (error) throw error;
+  }
+
+  async stats() {
+    const [stores, products, orders] = await Promise.all([
+      this.sb.from("stores").select("id", { count: "exact", head: true }),
+      this.sb.from("products").select("id", { count: "exact", head: true }),
+      this.sb.from("orders").select("status, total")
+    ]);
+    const rows = orders.data || [];
+    return {
+      stores: stores.count || 0,
+      products: products.count || 0,
+      orders: rows.length,
+      newOrders: rows.filter((o) => o.status === "new").length,
+      revenue: rows.filter((o) => o.status === "delivered").reduce((s, o) => s + Number(o.total || 0), 0),
+      pendingValue: rows.filter((o) => o.status !== "cancelled" && o.status !== "delivered").reduce((s, o) => s + Number(o.total || 0), 0)
+    };
+  }
+
+  async uploadImage(file) {
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace("jpeg", "jpg");
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await this.sb.storage.from("product-images").upload(path, file, { cacheControl: "31536000", upsert: false });
+    if (error) throw error;
+    const { data } = this.sb.storage.from("product-images").getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  /* --- الدخول --- */
+  async signIn(email, password) {
+    const { data, error } = await this.sb.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) throw new Error(error.message === "Invalid login credentials" ? "الإيميل أو الباسورد غلط" : error.message);
+    const { data: prof, error: perr } = await this.sb.from("profiles").select("role, email").eq("id", data.user.id).maybeSingle();
+    if (perr) throw perr;
+    return { email: data.user.email, role: prof?.role || "seller" };
+  }
+
+  async signOut() { await this.sb.auth.signOut(); }
+
+  async currentUser() {
+    const { data } = await this.sb.auth.getSession();
+    const user = data?.session?.user;
+    if (!user) return null;
+    const { data: prof } = await this.sb.from("profiles").select("role, email").eq("id", user.id).maybeSingle();
+    return { email: user.email, role: prof?.role || "seller" };
+  }
+}
+
+/* ---------------------------------------------------------------- اختيار */
+export const db = wantDemo ? new DemoDB() : new SupabaseDB(url, key);
+export const MODE = db.mode;
+export const CATS = CATEGORIES;
+export const isDemo = MODE === "demo";
