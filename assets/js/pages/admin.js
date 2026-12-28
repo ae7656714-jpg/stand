@@ -157,7 +157,7 @@ async function renderOverview() {
         <button class="btn btn-sm" data-add-store>${icons.plus} ${T("شريك جديد", "New stand")}</button>
         <button class="btn btn-sm btn-outline" data-add-product>${icons.plus} ${T("منتج جديد", "New product")}</button>
         <button class="btn btn-sm btn-outline" data-add-area>${icons.plus} ${T("منطقة جديدة", "New area")}</button>
-        <a class="btn btn-sm btn-outline" href="track.html" target="_blank">${T("صفحة تتبع الطلب", "Tracking page")}</a>
+        ${MODE === "live" ? `<a class="btn btn-sm btn-outline" href="track.html" target="_blank">${T("صفحة تتبع الطلب", "Tracking page")}</a>` : ""}
         ${MODE !== "live" ? `<button class="btn btn-sm btn-danger" id="resetDemo">${T("إعادة تعيين بيانات الموقع", "Reset site data")}</button>` : ""}
       </div>
     </div>`;
