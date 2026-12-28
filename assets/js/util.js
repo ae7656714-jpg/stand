@@ -182,6 +182,14 @@ export function localOrderNumber() {
   return `ST-${day}-${1000 + seq}`;
 }
 
+export function waNumber(raw) {
+  let d = String(raw || "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("0")) d = "20" + d.slice(1);
+  else if (d.length === 10 && d.startsWith("1")) d = "20" + d;
+  return d;
+}
+
 export function waLink(number, text) {
   const digits = String(number || "").replace(/\D/g, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;

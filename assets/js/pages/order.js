@@ -1,8 +1,14 @@
 import { mountLayout } from "../layout.js";
 import { MODE } from "../db.js";
 import { T } from "../i18n.js";
-import { money, esc, $, icons, itemTitle, orderStore } from "../util.js";
+import { money, esc, $, icons, itemTitle, orderStore, CFG } from "../util.js";
 import { whatsappOrderLink } from "../notify.js";
+
+const displayPhone = (raw) => {
+  const d = String(raw || "").replace(/\D/g, "");
+  if (d.startsWith("20") && d.length >= 12) return "0" + d.slice(2);
+  return d;
+};
 
 mountLayout("");
 
@@ -25,7 +31,8 @@ if (!payload) {
   <div class="card confirm-card">
     <div class="confirm-icon">${icons.check}</div>
     <h1 style="font-size:24px">${T("تم استلام طلبك ✓", "Order received ✓")}</h1>
-    <p class="muted small">${T("هنكلمك على واتساب على", "We will message you on WhatsApp at")} ${esc(payload.customer.phone)} ${T("لتأكيد التفاصيل قبل الشحن.", "to confirm the details before shipping.")}</p>
+    <p class="muted small">${T("هنبعتلك رسالة واتساب على", "We will message you on WhatsApp at")} <b dir="ltr">${esc(payload.customer.phone)}</b> ${T("لتأكيد التفاصيل قبل الشحن.", "to confirm the details before shipping.")}</p>
+    <p class="tiny muted">${T("لو الرقم مش صح، كلمنا على", "If that number is wrong, contact us on")} <a href="https://wa.me/${esc(String(CFG.adminWhatsapp || "").replace(/\D/g, ""))}" target="_blank" rel="noopener" dir="ltr">${esc(displayPhone(CFG.adminWhatsapp))}</a></p>
     <div>${numbers.map((n) => `<div class="order-number">${esc(n)}</div>`).join(" ")}</div>
     <div class="card" style="text-align:start;padding:14px;background:var(--surface-2);border:0">
       ${payload.orders.map((o) => `

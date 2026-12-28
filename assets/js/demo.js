@@ -39,19 +39,19 @@ const S = (id, name, name_en, slug, area_slug, city, area, desc, cover, logo, ph
 
 const STORES = [
   S("st-street", "ستريت لاب", "STREET LAB", "street-lab", "nasr-city", "القاهرة", "مدينة نصر",
-    "ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.", "assets/img/products/p12.webp", "assets/img/products/p14.webp", "01001112223", "محمد عادل"),
+    "ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.", "assets/img/products/p12.webp", "assets/img/products/p14.webp", "01127553859", "محمد عادل"),
   S("st-nour", "ستاند نور", "NOUR STAND", "nour", "nasr-city", "القاهرة", "مدينة نصر",
-    "فساتين وسواريهات ومناسبات — قطع محدودة.", "assets/img/products/p01.webp", "assets/img/products/p05.webp", "01001234567", "نور الهدى سامي"),
+    "فساتين وسواريهات ومناسبات — قطع محدودة.", "assets/img/products/p01.webp", "assets/img/products/p05.webp", "01127553859", "نور الهدى سامي"),
   S("st-trendz", "تريندز رجالي", "TRENDZ", "trendz", "faisal", "الجيزة", "فيصل",
-    "قمصان وتيشيرتات رجالي بأسعار الجملة.", "assets/img/products/p11.webp", "assets/img/products/p13.webp", "01223456789", "أحمد فتحي"),
+    "قمصان وتيشيرتات رجالي بأسعار الجملة.", "assets/img/products/p11.webp", "assets/img/products/p13.webp", "01127553859", "أحمد فتحي"),
   S("st-vintage", "ذا فينتاج", "THE VINTAGE", "the-vintage", "el-qobba", "القاهرة", "القبة",
-    "قطع فينتاج مختارة — كل قطعة واحدة بس.", "assets/img/products/p10.webp", "assets/img/products/p08.webp", "01099887766", "سارة منير"),
+    "قطع فينتاج مختارة — كل قطعة واحدة بس.", "assets/img/products/p10.webp", "assets/img/products/p08.webp", "01127553859", "سارة منير"),
   S("st-safa", "أزياء الصفا", "ELSAFA", "elsafa", "shubra-masr", "القاهرة", "شبرا مصر",
-    "فساتين كاجوال وسواريه بأسعار حلوة.", "assets/img/products/p09.webp", "assets/img/products/p05.webp", "01034567890", "هبة صابر"),
+    "فساتين كاجوال وسواريه بأسعار حلوة.", "assets/img/products/p09.webp", "assets/img/products/p05.webp", "01127553859", "هبة صابر"),
   S("st-kids", "كيدز ستاند", "KIDS STAND", "kids-stand", "masaken-1000", "القاهرة", "1000 مساكن",
-    "ملابس أطفال من سنة لـ 12 سنة.", "assets/img/products/p06.webp", "assets/img/products/p07.webp", "01145678901", "منى رشاد"),
+    "ملابس أطفال من سنة لـ 12 سنة.", "assets/img/products/p06.webp", "assets/img/products/p07.webp", "01127553859", "منى رشاد"),
   S("st-khatwa", "خطوة ستاند", "KHATWA", "khatwa", "shubra-el-kheima", "القاهرة", "شبرا الخيمة",
-    "أحذية وشنط ونظارات — ماركات محلية ومستوردة.", "assets/img/products/p17.webp", "assets/img/products/p26.webp", "01256789012", "خالد عبد الله")
+    "أحذية وشنط ونظارات — ماركات محلية ومستوردة.", "assets/img/products/p17.webp", "assets/img/products/p26.webp", "01127553859", "خالد عبد الله")
 ];
 
 let n = 0;

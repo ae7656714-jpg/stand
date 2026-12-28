@@ -40,7 +40,7 @@ async function render() {
           ${store.owner_name ? `<div class="tiny muted" style="margin:2px 0 4px">${T("صاحب الستاند", "Owner")}: ${esc(store.owner_name)}</div>` : ""}
           <div class="city">${icons.pin}<a href="area.html?slug=${encodeURIComponent(store.area_slug || "")}">${esc([isAr ? store.area : (store.area_en || store.area), cityLabel(store.city)].filter(Boolean).join(" · "))}</a></div>
         </div>
-        <a class="btn btn-outline btn-sm" href="https://wa.me/${String(store.whatsapp || store.phone || "").replace(/\D/g, "")}" target="_blank" rel="noopener">${icons.whatsapp} ${T("تواصل", "Contact")}</a>
+        <a class="btn btn-outline btn-sm" href="https://wa.me/${waNumber(store.whatsapp || store.phone)}" target="_blank" rel="noopener">${icons.whatsapp} ${T("تواصل", "Contact")}</a>
       </div>
       <div class="store-stats">
         <div><b>${products.length}</b><span>${isAr ? "منتج" : (products.length === 1 ? "product" : "products")}</span></div>
