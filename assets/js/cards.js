@@ -1,7 +1,7 @@
 /* ==========================================================================
    كروت الشركاء والمنتجات والمناطق
    ========================================================================== */
-import { esc, money, cart, toast, icons, cityLabel, sizeLabel } from "./util.js";
+import { esc, money, cart, toast, icons, cityLabel, sizeLabel, itemsCount, standsCount } from "./util.js";
 import { T } from "./i18n.js";
 import { disc } from "./db.js";
 import { isAr } from "./i18n.js";
@@ -38,7 +38,7 @@ export function storeCard(s) {
   <a class="store-card" href="store.html?slug=${encodeURIComponent(s.slug)}">
     <div class="store-cover">
       <img src="${esc(s.cover_url || "assets/img/products/p01.webp")}" alt="${esc(sName(s))}" loading="lazy">
-      ${s.product_count != null ? `<span class="store-badge">${s.product_count} ${T("منتج", "items")}</span>` : ""}
+      ${s.product_count != null ? `<span class="store-badge">${itemsCount(s.product_count)}</span>` : ""}
     </div>
     <div class="store-meta">
       <h3>${esc(sName(s))}</h3>
@@ -56,7 +56,7 @@ export function areaCard(a) {
     ${soon ? `<span class="soon">${T("قريبًا", "Coming soon")}</span>` : ""}
     <div class="body">
       <b>${esc(!isAr && a.name_en ? a.name_en : a.name_ar)}</b>
-      <span>${soon ? T("بنضيف ستاندات قريب", "Stands coming soon") : `${a.store_count || 0} ${isAr ? T("شريك", "شريك") : ((a.store_count || 0) === 1 ? "stand" : "stands")} · ${T("استكشف", "Explore")}`} ${icons.arrow}</span>
+      <span>${soon ? T("بنضيف ستاندات قريب", "Stands coming soon") : `${standsCount(a.store_count || 0)} · ${T("استكشف", "Explore")}`} ${icons.arrow}</span>
     </div>
   </a>`;
 }
@@ -67,7 +67,7 @@ export function azRow(s) {
     <img src="${esc(s.logo_url || s.cover_url || "")}" alt="" loading="lazy">
     <div class="t">
       <b>${esc(sName(s))}</b>
-      <span>${esc([!isAr && s.area_en ? s.area_en : s.area, cityLabel(s.city)].filter(Boolean).join(" · "))} · ${s.product_count || 0} ${T("منتج", "items")}</span>
+      <span>${esc([!isAr && s.area_en ? s.area_en : s.area, cityLabel(s.city)].filter(Boolean).join(" · "))} · ${itemsCount(s.product_count || 0)}</span>
     </div>
     <span class="go">${icons.chevron}</span>
   </a>`;

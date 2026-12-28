@@ -2,7 +2,7 @@ import { T, isAr } from "../i18n.js";
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { productCard, bindQuickAdd } from "../cards.js";
-import { $, $$, esc, emptyState, param, icons, cityLabel } from "../util.js";
+import { $, $$, esc, emptyState, param, icons, cityLabel, itemsCount } from "../util.js";
 
 mountLayout("stands");
 
@@ -14,7 +14,7 @@ let state = { cat: "", sort: "new" };
 async function render() {
   try {
     const list = await db.products({ storeId: store.id, category: state.cat, sort: state.sort });
-    $("#count").textContent = `${list.length} ${T("منتج", "products")}`;
+    $("#count").textContent = itemsCount(list.length);
     grid.innerHTML = list.map(productCard).join("") || emptyState(T("مفيش منتجات في القسم ده", "No products in this category"));
     bindQuickAdd(grid, list);
   } catch (err) {
@@ -43,7 +43,7 @@ async function render() {
         <a class="btn btn-outline btn-sm" href="https://wa.me/${String(store.whatsapp || store.phone || "").replace(/\D/g, "")}" target="_blank" rel="noopener">${icons.whatsapp} ${T("تواصل", "Contact")}</a>
       </div>
       <div class="store-stats">
-        <div><b>${products.length}</b><span>${T("منتج", "products")}</span></div>
+        <div><b>${products.length}</b><span>${isAr ? "منتج" : (products.length === 1 ? "product" : "products")}</span></div>
         <div><b>${new Set(products.map((p) => p.category_slug)).size}</b><span>${T("قسم", "categories")}</span></div>
         <div><b>COD</b><span>${T("الدفع عند الاستلام", "Cash on delivery")}</span></div>
       </div>

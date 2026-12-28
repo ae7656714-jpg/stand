@@ -623,3 +623,4 @@ body.has-bottom-nav { padding-bottom: 70px; }
 .offer-store { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); }
 .offer-title { font-weight:800; font-size:17px; line-height:1.45; color:var(--ink); padding-inline-end:56px; }
 .offer-applies { font-size:12px; color:var(--muted); }
+.toast-host.above-modal { inset-block-end: auto; inset-block-start: 14px; z-index: 300; }

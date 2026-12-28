@@ -89,12 +89,19 @@ export const cart = {
 
 /* ------------------------------------------------------------- تنبيهات */
 let toastHost;
+export const itemsCount = (n) => (isAr ? `${n} منتج` : `${n} ${Number(n) === 1 ? "item" : "items"}`);
+export const standsCount = (n) => (isAr
+  ? `${n} ${Number(n) === 1 ? "شريك" : Number(n) === 2 ? "شريكين" : Number(n) >= 3 && Number(n) <= 10 ? "شركاء" : "شريك"}`
+  : `${n} ${Number(n) === 1 ? "stand" : "stands"}`);
+
 export function toast(msg, type = "") {
   if (!toastHost) {
     toastHost = document.createElement("div");
     toastHost.className = "toast-host";
     document.body.appendChild(toastHost);
   }
+  const modalOpen = !!document.querySelector(".modal-backdrop.open");
+  toastHost.classList.toggle("above-modal", modalOpen);
   const el = document.createElement("div");
   el.className = `toast ${type}`;
   el.textContent = msg;
