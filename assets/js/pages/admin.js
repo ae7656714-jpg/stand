@@ -29,7 +29,7 @@ function renderLogin() {
         <button class="btn btn-block btn-lg" type="submit" id="loginBtn">${T("دخول", "Sign in")}</button>
         <div id="loginMsg"></div>
       </form>
-      ${MODE === "demo" ? `<p class="small muted center">${T("وضع تجريبي — ادخل بـ", "Demo mode — sign in with")} <b dir="ltr">admin@stand.demo</b> / <b dir="ltr">123456</b></p>` : ""}
+      ${MODE !== "live" ? `<p class="small muted center">${T("بيانات الدخول الحالية:", "Current sign-in:")} <b dir="ltr">admin@stand.demo</b> / <b dir="ltr">123456</b></p>` : ""}
       <a class="small muted center" href="index.html">${T("رجوع للموقع", "Back to site")}</a>
     </div>
   </div>`;
@@ -63,7 +63,7 @@ function renderShell() {
     <div>
       <h1 style="font-size:22px">${T("لوحة التحكم", "Dashboard")}</h1>
       <div class="small muted" dir="ltr" style="text-align:start">${esc(state.user.email || "")}</div>
-      ${MODE === "demo" ? `<div class="tiny" style="color:var(--blue);margin-top:2px">${T("وضع تجريبي — البيانات محفوظة في المتصفح لحد ما تربط سوبابيز", "Demo data — stored in this browser until Supabase is connected")}</div>` : ""}
+      ${MODE !== "live" ? `<div class="tiny" style="color:var(--blue);margin-top:2px">${T("مفيش داتابيز متوصلة — الطلبات بتوصل على واتساب لحد ما تتوصل", "No database connected — orders arrive on WhatsApp until it is")}</div>` : ""}
     </div>
     <div class="row">
       <a class="btn btn-outline btn-sm" href="index.html" target="_blank">${T("فتح الموقع", "Open site")}</a>
@@ -128,16 +128,16 @@ async function renderOverview() {
       <div class="card stat"><span class="label">${T("الشركاء", "Stands")}</span><span class="value">${s.stores}</span><span class="sub">${T("ستاند مسجل", "registered")}</span></div>
       <div class="card stat"><span class="label">${T("المنتجات", "Products")}</span><span class="value">${s.products}</span><span class="sub">${T("منتج معروض", "listed")}</span></div>
       <div class="card stat"><span class="label">${T("المناطق", "Areas")}</span><span class="value">${s.areas || 0}</span><span class="sub">${T("منطقة نشطة", "active")}</span></div>
-      <div class="card stat"><span class="label">${T("الطلبات", "Orders")}</span><span class="value">${s.orders}</span><span class="sub">${s.newOrders} ${T("طلب جديد", "new")}</span></div>
-      <div class="card stat"><span class="label">${T("إيراد مُسلَّم", "Delivered revenue")}</span><span class="value" style="font-size:20px">${money(s.revenue)}</span><span class="sub">${T("قيد التنفيذ", "Pending")}: ${money(s.pendingValue)}</span></div>
+      <div class="card stat"><span class="label">${T("الطلبات", "Orders")}</span><span class="value">${MODE === "live" ? s.orders : "—"}</span><span class="sub">${MODE === "live" ? `${s.newOrders} ${T("طلب جديد", "new")}` : T("على واتساب", "on WhatsApp")}</span></div>
+      ${MODE === "live" ? `<div class="card stat"><span class="label">${T("إيراد مُسلَّم", "Delivered revenue")}</span><span class="value" style="font-size:20px">${money(s.revenue)}</span><span class="sub">${T("قيد التنفيذ", "Pending")}: ${money(s.pendingValue)}</span></div>` : ""}
     </div>
 
     <div class="card">
       <div class="panel-head">
         <h2>${T("آخر الطلبات", "Latest orders")}</h2>
-        <button class="btn btn-outline btn-sm" data-go="orders">${T("كل الطلبات", "All orders")}</button>
+        ${MODE === "live" ? `<button class="btn btn-outline btn-sm" data-go="orders">${T("كل الطلبات", "All orders")}</button>` : ""}
       </div>
-      ${latest.length ? `<div class="table-wrap"><table class="table">
+      ${MODE !== "live" ? `<div class="panel-body"><p class="muted small" style="margin:0">${T("الطلبات بتيجي على واتساب دلوقتي — مش بتتسجل في الموقع. لما تتوصل الداتابيز هتظهر هنا وتقدر تغيّر حالتها.", "Orders arrive on WhatsApp right now and aren't stored on the site. Once the database is connected they appear here with statuses.")}</p></div>` : latest.length ? `<div class="table-wrap"><table class="table">
         <thead><tr><th>${T("الطلب", "Order")}</th><th>${T("العميل", "Customer")}</th><th>${T("الشريك", "Stand")}</th><th>${T("الإجمالي", "Total")}</th><th>${T("الحالة", "Status")}</th><th>${T("التاريخ", "Date")}</th></tr></thead>
         <tbody>
           ${latest.map((o) => `<tr style="cursor:pointer" data-order="${esc(o.id)}">
@@ -158,7 +158,7 @@ async function renderOverview() {
         <button class="btn btn-sm btn-outline" data-add-product>${icons.plus} ${T("منتج جديد", "New product")}</button>
         <button class="btn btn-sm btn-outline" data-add-area>${icons.plus} ${T("منطقة جديدة", "New area")}</button>
         <a class="btn btn-sm btn-outline" href="track.html" target="_blank">${T("صفحة تتبع الطلب", "Tracking page")}</a>
-        ${MODE === "demo" ? `<button class="btn btn-sm btn-danger" id="resetDemo">${T("إعادة تعيين البيانات التجريبية", "Reset demo data")}</button>` : ""}
+        ${MODE !== "live" ? `<button class="btn btn-sm btn-danger" id="resetDemo">${T("إعادة تعيين بيانات الموقع", "Reset site data")}</button>` : ""}
       </div>
     </div>`;
 
@@ -168,7 +168,7 @@ async function renderOverview() {
   $$("#main [data-add-product]").forEach((b) => b.addEventListener("click", () => openProductForm()));
   $$("#main [data-add-area]").forEach((b) => b.addEventListener("click", () => openAreaForm()));
   const rd = $("#resetDemo");
-  if (rd) rd.addEventListener("click", () => { if (confirm(T("هترجع البيانات التجريبية لحالتها الأصلية. تكمل؟", "Reset demo data to its original state?"))) db.reset(); });
+  if (rd) rd.addEventListener("click", () => { if (confirm(T("هترجع بيانات الموقع لحالتها الأصلية. تكمل؟", "Reset the site data to its original state?"))) db.reset(); });
 }
 
 /* ----------------------------------------------------------------- الشركاء */
@@ -718,6 +718,16 @@ function openAreaForm(area) {
 
 /* ------------------------------------------------------------------ الطلبات */
 async function renderOrders() {
+  if (MODE !== "live") {
+    state.orders = [];
+    $("#main").innerHTML = `
+      <div class="card card-pad" style="display:grid;gap:8px">
+        <h2 style="font-size:18px">${T("الطلبات بتيجي على واتساب", "Orders arrive on WhatsApp")}</h2>
+        <p class="muted small" style="margin:0">${T("كل طلب بيتفتح منه رسالة واتساب على رقمك فيها الأصناف والإجمالي والعنوان. مفيش طلبات متسجلة هنا لحد ما تتوصل الداتابيز.", "Every order opens a WhatsApp message to your number with the items, total and address. Nothing is stored here until the database is connected.")}</p>
+        <p class="tiny muted" style="margin:0" dir="ltr">${esc(String(CFG.adminWhatsapp || ""))}</p>
+      </div>`;
+    return;
+  }
   const orders = await db.listOrders();
   state.orders = orders;
   const tabs = [["", T("الكل", "All")], ["new", T("جديد", "New")], ["confirmed", T("مؤكد", "Confirmed")], ["shipped", T("متشحن", "Shipped")], ["delivered", T("متسلم", "Delivered")], ["cancelled", T("ملغي", "Cancelled")]];

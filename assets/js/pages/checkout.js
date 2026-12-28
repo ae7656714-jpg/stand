@@ -1,7 +1,7 @@
-import { db } from "../db.js";
+import { db, MODE } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { T, isAr } from "../i18n.js";
-import { cart, money, esc, $, toast, icons, CFG, itemTitle, sizeLabel, colorLabel } from "../util.js";
+import { cart, money, esc, $, toast, icons, CFG, itemTitle, sizeLabel, colorLabel, localOrderNumber } from "../util.js";
 import { whatsappOrderLink, sendEmailCopy } from "../notify.js";
 
 mountLayout("");
@@ -79,18 +79,20 @@ form.addEventListener("submit", async (e) => {
     const groups = cart.groups();
     const created = [];
     for (const g of groups) {
-      const res = await db.createOrder({
-        storeId: g.store_id,
-        customer,
-        notes,
-        items: g.items.map((i) => ({ product_id: i.product_id, qty: i.qty, size: i.size, color: i.color, price: i.price, title: i.title, image_url: i.image_url }))
-      });
-      created.push({
-        order_number: res.order_number,
-        total: Number(res.total),
-        store_name: g.store_name,
-        items: g.items.map((i) => ({ title: i.title, price: Number(i.price), qty: i.qty, size: i.size, color: i.color }))
-      });
+      const items = g.items.map((i) => ({ title: i.title, price: Number(i.price), qty: i.qty, size: i.size, color: i.color }));
+      if (MODE === "live") {
+        const res = await db.createOrder({
+          storeId: g.store_id,
+          customer,
+          notes,
+          items: g.items.map((i) => ({ product_id: i.product_id, qty: i.qty, size: i.size, color: i.color, price: i.price, title: i.title, image_url: i.image_url }))
+        });
+        created.push({ order_number: res.order_number, total: Number(res.total), store_name: g.store_name, items });
+      } else {
+        /* وضع واتساب بس: مفيش داتابيز — بنجهز الطلب ونبعته على واتساب */
+        const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+        created.push({ order_number: localOrderNumber(), total, store_name: g.store_name, items });
+      }
     }
 
     const payload = {

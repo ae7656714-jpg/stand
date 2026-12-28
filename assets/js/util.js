@@ -173,6 +173,15 @@ export const STATUS_LABEL = {
 };
 
 /* رابط واتساب برسالة مجهزة */
+export function localOrderNumber() {
+  const d = new Date();
+  const p2 = (n) => String(n).padStart(2, "0");
+  const day = `${String(d.getFullYear()).slice(2)}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
+  const seq = (Number(localStorage.getItem("stand.orderSeq")) || 0) + 1;
+  localStorage.setItem("stand.orderSeq", String(seq));
+  return `ST-${day}-${1000 + seq}`;
+}
+
 export function waLink(number, text) {
   const digits = String(number || "").replace(/\D/g, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;

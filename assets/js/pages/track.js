@@ -1,9 +1,20 @@
-import { db } from "../db.js";
+import { db, MODE } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { T } from "../i18n.js";
 import { money, esc, $, statusBadge, fmtDate, emptyState, icons, itemTitle, orderStore } from "../util.js";
 
 mountLayout("");
+
+if (MODE !== "live") {
+  const box = $("#trackForm") ? $("#trackForm").closest(".card") || $("#trackForm") : null;
+  if (box) {
+    box.innerHTML = `<div style="display:grid;gap:8px">
+      <h2 style="font-size:18px">${T("تتبع الطلبات لسه مش متفعّل", "Order tracking isn't on yet")}</h2>
+      <p class="muted small">${T("الطلبات بتيجي على واتساب، ورقم الطلب بيوصلك في رسالة الواتساب. التتبع هنا بيتفعّل لما تتوصل الداتابيز.", "Orders arrive on WhatsApp and your order number is in that message. Tracking here turns on once the database is connected.")}</p>
+      <a class="btn btn-sm" href="index.html">${T("رجوع للمنتجات", "Back to products")}</a>
+    </div>`;
+  }
+}
 
 $("#trackForm").addEventListener("submit", async (e) => {
   e.preventDefault();
