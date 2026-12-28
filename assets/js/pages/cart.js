@@ -9,8 +9,8 @@ const body = $("#cartBody");
 function render() {
   const groups = cart.groups();
   if (!groups.length) {
-    body.innerHTML = `<div class="card">${emptyState(T("السلة فاضية", "Your cart is empty"), T("لسه مضفتش حاجة — اتفرج على المتاجر واختار اللي يعجبك", "Browse the stands and pick something you like"))}
-      <div class="center" style="padding-bottom:24px"><a class="btn" href="stands.html">${T("اتفرج على المتاجر", "Browse stands")}</a></div></div>`;
+    body.innerHTML = `<div class="card">${emptyState(T("السلة فاضية", "Your cart is empty"), T("لسه مضفتش حاجة — اتفرج على الشركاء واختار اللي يعجبك", "Browse the stands and pick something you like"))}
+      <div class="center" style="padding-bottom:24px"><a class="btn" href="stands.html">${T("اتفرج على الشركاء", "Browse stands")}</a></div></div>`;
     return;
   }
   const subtotal = cart.subtotal();
@@ -23,7 +23,7 @@ function render() {
       ${groups.map((g) => `
         <div class="card">
           <div class="panel-head" style="padding:12px 14px">
-            <a class="cart-store-head" href="stands.html">${icons.store}<span>${esc(g.store_name || T("متجر", "Stand"))}</span></a>
+            <a class="cart-store-head" href="stands.html">${icons.store}<span>${esc(g.store_name || T("شريك", "Stand"))}</span></a>
           </div>
           <div class="stack" style="gap:0">
             ${g.items.map((i) => `
@@ -52,7 +52,7 @@ function render() {
       <div class="summary-row"><span>${T("الشحن", "Shipping")}</span><span>${shipping ? money(shipping) : T("مجاني", "Free")}</span></div>
       <div class="summary-row total"><span>${T("الإجمالي", "Total")}</span><span>${money(total)}</span></div>
       <a class="btn btn-lg btn-block" href="checkout.html">${T("إتمام الطلب", "Checkout")}</a>
-      <div class="summary-note">${icons.check}<span>${T("الدفع عند الاستلام. لو السلة فيها أكتر من متجر، كل متجر بيستلم طلبه لوحده.", "Cash on delivery. A multi-stand cart is split into one order per stand.")}</span></div>
+      <div class="summary-note">${icons.check}<span>${T("الدفع عند الاستلام. لو السلة فيها أكتر من شريك، كل شريك بيستلم طلبه لوحده.", "Cash on delivery. A multi-stand cart is split into one order per stand.")}</span></div>
     </div>
   </div>`;
 

@@ -26,7 +26,7 @@ function renderSummary() {
       <h3>${T("ملخص الطلب", "Order summary")}</h3>
       ${groups.map((g) => `
         <div style="display:grid;gap:8px">
-          <div class="tiny muted">${esc(g.store_name || T("متجر", "Stand"))}</div>
+          <div class="tiny muted">${esc(g.store_name || T("شريك", "Stand"))}</div>
           ${g.items.map((i) => `
             <div class="mini-item">
               <img src="${esc(i.image_url || "")}" alt="">

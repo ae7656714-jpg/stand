@@ -12,7 +12,7 @@ async function render() {
   const q = $("#q").value.trim();
   try {
     const stores = await db.stores({ q });
-    grid.innerHTML = stores.map(storeCard).join("") || emptyState("مفيش متاجر بالاسم ده", "جرّب كلمة تانية");
+    grid.innerHTML = stores.map(storeCard).join("") || emptyState("مفيش شركاء بالاسم ده", "جرّب كلمة تانية");
   } catch (err) {
     grid.innerHTML = emptyState("حصلت مشكلة", err.message || "");
   }

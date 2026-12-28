@@ -24,36 +24,34 @@ export const AUDIENCES = [
 
 export const AREAS = [
   { id: "ar-nasr", slug: "nasr-city", name_ar: "مدينة نصر", name_en: "Nasr City", city: "القاهرة", image_url: "assets/img/products/p01.webp", status: "active", sort_order: 1 },
-  { id: "ar-heliopolis", slug: "heliopolis", name_ar: "مصر الجديدة", name_en: "Heliopolis", city: "القاهرة", image_url: "assets/img/products/p02.webp", status: "active", sort_order: 2 },
-  { id: "ar-downtown", slug: "downtown", name_ar: "وسط البلد", name_en: "Downtown", city: "القاهرة", image_url: "assets/img/products/p11.webp", status: "active", sort_order: 3 },
-  { id: "ar-maadi", slug: "maadi", name_ar: "المعادي", name_en: "Maadi", city: "القاهرة", image_url: "assets/img/products/p13.webp", status: "active", sort_order: 4 },
-  { id: "ar-mohandessin", slug: "mohandessin", name_ar: "المهندسين", name_en: "Mohandessin", city: "الجيزة", image_url: "assets/img/products/p17.webp", status: "active", sort_order: 5 },
-  { id: "ar-dokki", slug: "dokki", name_ar: "الدقي", name_en: "Dokki", city: "الجيزة", image_url: "assets/img/products/p07.webp", status: "active", sort_order: 6 },
-  { id: "ar-zamalek", slug: "zamalek", name_ar: "الزمالك", name_en: "Zamalek", city: "القاهرة", image_url: "assets/img/products/p06.webp", status: "active", sort_order: 7 },
-  { id: "ar-tagamoa", slug: "tagamoa", name_ar: "التجمع الخامس", name_en: "Fifth Settlement", city: "القاهرة", image_url: "assets/img/products/p10.webp", status: "coming_soon", sort_order: 8 }
+  { id: "ar-qobba", slug: "el-qobba", name_ar: "القبة", name_en: "El-Qobba", city: "القاهرة", image_url: "assets/img/products/p11.webp", status: "active", sort_order: 2 },
+  { id: "ar-masaken", slug: "masaken-1000", name_ar: "1000 مساكن", name_en: "1000 Masaken", city: "القاهرة", image_url: "assets/img/products/p13.webp", status: "active", sort_order: 3 },
+  { id: "ar-shubra-masr", slug: "shubra-masr", name_ar: "شبرا مصر", name_en: "Shubra Masr", city: "القاهرة", image_url: "assets/img/products/p17.webp", status: "active", sort_order: 4 },
+  { id: "ar-shubra-kheima", slug: "shubra-el-kheima", name_ar: "شبرا الخيمة", name_en: "Shubra El Kheima", city: "القاهرة", image_url: "assets/img/products/p06.webp", status: "active", sort_order: 5 },
+  { id: "ar-faisal", slug: "faisal", name_ar: "فيصل", name_en: "Faisal", city: "الجيزة", image_url: "assets/img/products/p09.webp", status: "active", sort_order: 6 }
 ];
 
-const S = (id, name, name_en, slug, area_slug, city, area, desc, cover, logo, phone) => ({
-  id, name, name_en, slug, area_slug, city, area, description: desc,
+const S = (id, name, name_en, slug, area_slug, city, area, desc, cover, logo, phone, owner) => ({
+  id, name, name_en, slug, area_slug, city, area, description: desc, owner_name: owner || "",
   cover_url: cover, logo_url: logo, phone, whatsapp: phone,
   is_active: true, sort_order: 0, created_at: new Date().toISOString()
 });
 
 const STORES = [
-  S("st-street", "ستريت لاب", "STREET LAB", "street-lab", "downtown", "القاهرة", "وسط البلد",
-    "ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.", "assets/img/products/p12.webp", "assets/img/products/p14.webp", "01001112223"),
+  S("st-street", "ستريت لاب", "STREET LAB", "street-lab", "nasr-city", "القاهرة", "مدينة نصر",
+    "ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.", "assets/img/products/p12.webp", "assets/img/products/p14.webp", "01001112223", "محمد عادل"),
   S("st-nour", "ستاند نور", "NOUR STAND", "nour", "nasr-city", "القاهرة", "مدينة نصر",
-    "فساتين وسواريهات ومناسبات — قطع محدودة.", "assets/img/products/p01.webp", "assets/img/products/p05.webp", "01001234567"),
-  S("st-trendz", "تريندز رجالي", "TRENDZ", "trendz", "maadi", "القاهرة", "المعادي",
-    "قمصان وتيشيرتات رجالي بأسعار الجملة.", "assets/img/products/p11.webp", "assets/img/products/p13.webp", "01223456789"),
-  S("st-vintage", "ذا فينتاج", "THE VINTAGE", "the-vintage", "heliopolis", "القاهرة", "مصر الجديدة",
-    "قطع فينتاج مختارة — كل قطعة واحدة بس.", "assets/img/products/p10.webp", "assets/img/products/p08.webp", "01099887766"),
-  S("st-safa", "أزياء الصفا", "ELSAFA", "elsafa", "maadi", "القاهرة", "المعادي",
-    "فساتين كاجوال وسواريه بأسعار حلوة.", "assets/img/products/p09.webp", "assets/img/products/p05.webp", "01034567890"),
-  S("st-kids", "كيدز ستاند", "KIDS STAND", "kids-stand", "dokki", "الجيزة", "الدقي",
-    "ملابس أطفال من سنة لـ 12 سنة.", "assets/img/products/p06.webp", "assets/img/products/p07.webp", "01145678901"),
-  S("st-khatwa", "خطوة ستاند", "KHATWA", "khatwa", "mohandessin", "القاهرة", "المهندسين",
-    "أحذية وشنط ونظارات — ماركات محلية ومستوردة.", "assets/img/products/p17.webp", "assets/img/products/p26.webp", "01256789012")
+    "فساتين وسواريهات ومناسبات — قطع محدودة.", "assets/img/products/p01.webp", "assets/img/products/p05.webp", "01001234567", "نور الهدى سامي"),
+  S("st-trendz", "تريندز رجالي", "TRENDZ", "trendz", "faisal", "الجيزة", "فيصل",
+    "قمصان وتيشيرتات رجالي بأسعار الجملة.", "assets/img/products/p11.webp", "assets/img/products/p13.webp", "01223456789", "أحمد فتحي"),
+  S("st-vintage", "ذا فينتاج", "THE VINTAGE", "the-vintage", "el-qobba", "القاهرة", "القبة",
+    "قطع فينتاج مختارة — كل قطعة واحدة بس.", "assets/img/products/p10.webp", "assets/img/products/p08.webp", "01099887766", "سارة منير"),
+  S("st-safa", "أزياء الصفا", "ELSAFA", "elsafa", "shubra-masr", "القاهرة", "شبرا مصر",
+    "فساتين كاجوال وسواريه بأسعار حلوة.", "assets/img/products/p09.webp", "assets/img/products/p05.webp", "01034567890", "هبة صابر"),
+  S("st-kids", "كيدز ستاند", "KIDS STAND", "kids-stand", "masaken-1000", "القاهرة", "1000 مساكن",
+    "ملابس أطفال من سنة لـ 12 سنة.", "assets/img/products/p06.webp", "assets/img/products/p07.webp", "01145678901", "منى رشاد"),
+  S("st-khatwa", "خطوة ستاند", "KHATWA", "khatwa", "shubra-el-kheima", "القاهرة", "شبرا الخيمة",
+    "أحذية وشنط ونظارات — ماركات محلية ومستوردة.", "assets/img/products/p17.webp", "assets/img/products/p26.webp", "01256789012", "خالد عبد الله")
 ];
 
 let n = 0;
@@ -173,7 +171,7 @@ const ORDER_SEED = [
 ];
 
 /* ---------------------------------------------------------------- backend */
-const LS_KEY = "stand.demo.v5";
+const LS_KEY = "stand.demo.v6";
 const AUTH_KEY = "stand.demo.auth";
 
 const storeName = (id) => (STORES.find((s) => s.id === id) || {}).name || "";
@@ -259,7 +257,7 @@ export class DemoDB {
   /* --- طلبات --- */
   async createOrder({ storeId, customer, items, notes = "" }) {
     const store = this.data.stores.find((s) => s.id === storeId);
-    if (!store) throw new Error("المتجر غير موجود");
+    if (!store) throw new Error("الشريك غير موجود");
     let subtotal = 0;
     const lines = items.map((it) => {
       const p = this.data.products.find((x) => x.id === it.product_id);

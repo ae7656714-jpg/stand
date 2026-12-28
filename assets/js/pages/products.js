@@ -32,7 +32,7 @@ function activeFilters() {
   if (state.q) parts.push(["q", `${T("بحث", "Search")}: ${state.q}`]);
   if (state.cat) parts.push(["cat", catName(cats.find((c) => c.slug === state.cat)) || state.cat]);
   if (state.area) parts.push(["area", (areas.find((a) => a.slug === state.area) || {})[isAr ? "name_ar" : "name_en"] || state.area]);
-  if (state.store) parts.push(["store", (stores.find((s) => s.slug === state.store) || {}).name || T("متجر", "Stand")]);
+  if (state.store) parts.push(["store", (stores.find((s) => s.slug === state.store) || {}).name || T("شريك", "Stand")]);
   if (state.size) parts.push(["size", `${T("مقاس", "Size")} ${state.size}`]);
   if (state.min != null) parts.push(["min", `${T("من", "From")} ${money(state.min)}`]);
   if (state.max != null) parts.push(["max", `${T("لـ", "To")} ${money(state.max)}`]);
@@ -89,7 +89,7 @@ async function render() {
   const present = new Set(allProducts.map((p) => p.category_slug));
   cats = allCats.filter((c) => present.has(c.slug)); areas = allAreas; stores = allStores;
   $("#fArea").innerHTML = `<option value="">${T("كل المناطق", "All areas")}</option>` + areas.map((a) => `<option value="${esc(a.slug)}">${esc(isAr ? a.name_ar : (a.name_en || a.name_ar))}</option>`).join("");
-  $("#fStore").innerHTML = `<option value="">${T("كل المتاجر", "All stands")}</option>` + stores.map((s) => `<option value="${esc(s.slug)}">${esc(!isAr && s.name_en ? s.name_en : s.name)}</option>`).join("");
+  $("#fStore").innerHTML = `<option value="">${T("كل الشركاء", "All stands")}</option>` + stores.map((s) => `<option value="${esc(s.slug)}">${esc(!isAr && s.name_en ? s.name_en : s.name)}</option>`).join("");
   $("#sizeFilter").innerHTML = SIZES.map((s) => `<button data-size="${s}">${s}</button>`).join("");
   $$("#sizeFilter button").forEach((b) => b.addEventListener("click", () => {
     state.size = state.size === b.dataset.size ? "" : b.dataset.size;

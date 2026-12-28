@@ -89,14 +89,12 @@ create table if not exists public.areas (
 );
 
 insert into public.areas (slug, name_ar, name_en, city, image_url, status, sort_order) values
-  ('nasr-city',   'مدينة نصر',      'Nasr City',   'القاهرة',    'assets/img/products/p01.webp', 'active', 1),
-  ('heliopolis',  'مصر الجديدة',    'Heliopolis',  'القاهرة',    'assets/img/products/p02.webp', 'active', 2),
-  ('downtown',    'وسط البلد',      'Downtown',    'القاهرة',    'assets/img/products/p11.webp', 'active', 3),
-  ('maadi',       'المعادي',        'Maadi',       'القاهرة',    'assets/img/products/p13.webp', 'active', 4),
-  ('mohandessin', 'المهندسين',      'Mohandessin', 'الجيزة',     'assets/img/products/p17.webp', 'active', 5),
-  ('dokki',       'الدقي',          'Dokki',       'الجيزة',     'assets/img/products/p07.webp', 'active', 6),
-  ('zamalek',     'الزمالك',        'Zamalek',     'القاهرة',    'assets/img/products/p06.webp', 'active', 7),
-  ('tagamoa',     'التجمع الخامس',  'Fifth Settlement', 'القاهرة', 'assets/img/products/p10.webp', 'coming_soon', 8)
+  ('nasr-city',        'مدينة نصر',   'Nasr City',        'القاهرة', 'assets/img/products/p01.webp', 'active', 1),
+  ('el-qobba',         'القبة',       'El-Qobba',         'القاهرة', 'assets/img/products/p11.webp', 'active', 2),
+  ('masaken-1000',     '1000 مساكن',  '1000 Masaken',     'القاهرة', 'assets/img/products/p13.webp', 'active', 3),
+  ('shubra-masr',      'شبرا مصر',    'Shubra Masr',      'القاهرة', 'assets/img/products/p17.webp', 'active', 4),
+  ('shubra-el-kheima', 'شبرا الخيمة', 'Shubra El Kheima', 'القاهرة', 'assets/img/products/p06.webp', 'active', 5),
+  ('faisal',           'فيصل',        'Faisal',           'الجيزة',  'assets/img/products/p09.webp', 'active', 6)
 on conflict (slug) do nothing;
 
 -- ============================================================================
@@ -107,6 +105,7 @@ create table if not exists public.stores (
   owner_id    uuid references auth.users(id) on delete set null,   -- فاضي = متجر تابع للإدارة
   name        text not null,
   name_en     text,
+  owner_name  text,
   slug        text not null unique,
   city        text,
   area        text,
@@ -429,15 +428,15 @@ create policy "product images admin delete" on storage.objects
 -- ============================================================================
 -- 10) بيانات تجريبية (اختياري — امسح القسم ده لو مش عايزه)
 -- ============================================================================
-insert into public.stores (name, name_en, slug, city, area, area_slug, description, phone, whatsapp, cover_url, logo_url, sort_order)
+insert into public.stores (name, name_en, owner_name, slug, city, area, area_slug, description, phone, whatsapp, cover_url, logo_url, sort_order)
 values
-  ('ستريت لاب',    'STREET LAB',  'street-lab',  'القاهرة', 'وسط البلد',  'downtown',    'ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.', '01001112223', '01001112223', 'assets/img/products/p12.webp', 'assets/img/products/p14.webp', 1),
-  ('ستاند نور',    'NOUR STAND',  'nour',        'القاهرة', 'مدينة نصر',  'nasr-city',   'فساتين وسواريهات ومناسبات — قطع محدودة.',              '01001234567', '01001234567', 'assets/img/products/p01.webp', 'assets/img/products/p05.webp', 2),
-  ('تريندز رجالي', 'TRENDZ',      'trendz',      'القاهرة', 'المعادي',    'maadi',       'قمصان وتيشيرتات رجالي بأسعار الجملة.',                  '01223456789', '01223456789', 'assets/img/products/p11.webp', 'assets/img/products/p13.webp', 3),
-  ('ذا فينتاج',    'THE VINTAGE', 'the-vintage', 'القاهرة', 'مصر الجديدة','heliopolis',  'قطع فينتاج مختارة — كل قطعة واحدة بس.',                 '01099887766', '01099887766', 'assets/img/products/p10.webp', 'assets/img/products/p08.webp', 4),
-  ('أزياء الصفا',  'ELSAFA',      'elsafa',      'القاهرة', 'المعادي',    'maadi',       'فساتين كاجوال وسواريه بأسعار حلوة.',                    '01034567890', '01034567890', 'assets/img/products/p09.webp', 'assets/img/products/p05.webp', 5),
-  ('كيدز ستاند',   'KIDS STAND',  'kids-stand',  'الجيزة',  'الدقي',      'dokki',       'ملابس أطفال من سنة لـ 12 سنة.',                         '01145678901', '01145678901', 'assets/img/products/p06.webp', 'assets/img/products/p07.webp', 6),
-  ('خطوة ستاند',   'KHATWA',      'khatwa',      'القاهرة', 'المهندسين',  'mohandessin', 'أحذية وشنط ونظارات — ماركات محلية ومستوردة.',            '01256789012', '01256789012', 'assets/img/products/p17.webp', 'assets/img/products/p26.webp', 7)
+  ('ستريت لاب',    'STREET LAB',  'محمد عادل',      'street-lab',  'القاهرة', 'مدينة نصر',   'nasr-city',        'ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.', '01001112223', '01001112223', 'assets/img/products/p12.webp', 'assets/img/products/p14.webp', 1),
+  ('ستاند نور',    'NOUR STAND',  'نور الهدى سامي', 'nour',        'القاهرة', 'مدينة نصر',   'nasr-city',        'فساتين وسواريهات ومناسبات — قطع محدودة.',              '01001234567', '01001234567', 'assets/img/products/p01.webp', 'assets/img/products/p05.webp', 2),
+  ('تريندز رجالي', 'TRENDZ',      'أحمد فتحي',      'trendz',      'الجيزة',  'فيصل',        'faisal',           'قمصان وتيشيرتات رجالي بأسعار الجملة.',                  '01223456789', '01223456789', 'assets/img/products/p11.webp', 'assets/img/products/p13.webp', 3),
+  ('ذا فينتاج',    'THE VINTAGE', 'سارة منير',      'the-vintage', 'القاهرة', 'القبة',       'el-qobba',         'قطع فينتاج مختارة — كل قطعة واحدة بس.',                 '01099887766', '01099887766', 'assets/img/products/p10.webp', 'assets/img/products/p08.webp', 4),
+  ('أزياء الصفا',  'ELSAFA',      'هبة صابر',       'elsafa',      'القاهرة', 'شبرا مصر',    'shubra-masr',      'فساتين كاجوال وسواريه بأسعار حلوة.',                    '01034567890', '01034567890', 'assets/img/products/p09.webp', 'assets/img/products/p05.webp', 5),
+  ('كيدز ستاند',   'KIDS STAND',  'منى رشاد',       'kids-stand',  'القاهرة', '1000 مساكن',  'masaken-1000',     'ملابس أطفال من سنة لـ 12 سنة.',                         '01145678901', '01145678901', 'assets/img/products/p06.webp', 'assets/img/products/p07.webp', 6),
+  ('خطوة ستاند',   'KHATWA',      'خالد عبد الله',  'khatwa',      'القاهرة', 'شبرا الخيمة', 'shubra-el-kheima', 'أحذية وشنط ونظارات — ماركات محلية ومستوردة.',            '01256789012', '01256789012', 'assets/img/products/p17.webp', 'assets/img/products/p26.webp', 7)
 on conflict (slug) do nothing;
 
 insert into public.products (store_id, title, category_slug, price, compare_at_price, sizes, colors, image_url, images, stock, description, audience)

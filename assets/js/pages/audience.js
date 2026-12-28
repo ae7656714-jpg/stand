@@ -78,7 +78,7 @@ function sync() {
     render();
   }));
   $("#fArea").innerHTML = `<option value="">${T("كل المناطق", "All areas")}</option>` + areas.map((a) => `<option value="${esc(a.slug)}">${esc(isAr ? a.name_ar : (a.name_en || a.name_ar))}</option>`).join("");
-  $("#fStore").innerHTML = `<option value="">${T("كل المتاجر", "All stands")}</option>` + stores.map((s) => `<option value="${esc(s.slug)}">${esc(!isAr && s.name_en ? s.name_en : s.name)}</option>`).join("");
+  $("#fStore").innerHTML = `<option value="">${T("كل الشركاء", "All stands")}</option>` + stores.map((s) => `<option value="${esc(s.slug)}">${esc(!isAr && s.name_en ? s.name_en : s.name)}</option>`).join("");
   $("#sizeFilter").innerHTML = SIZES.map((s) => `<button data-size="${s}">${s}</button>`).join("");
   $$("#sizeFilter button").forEach((b) => b.addEventListener("click", () => {
     state.size = state.size === b.dataset.size ? "" : b.dataset.size; sync(); render();

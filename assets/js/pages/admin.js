@@ -1,7 +1,8 @@
 /* ==========================================================================
-   لوحة تحكم الإدارة: المتاجر · المنتجات · الطلبات
+   لوحة تحكم الإدارة: الشركاء · المنتجات · الطلبات
    ========================================================================== */
 import { db, MODE, CATS } from "../db.js";
+import { makeLogoTile } from "../logo.js";
 import { T, isAr, initI18n } from "../i18n.js";
 import {
   $, $$, esc, money, toast, icons, statusBadge, STATUS_LABEL,
@@ -71,7 +72,7 @@ function renderShell() {
   <div class="admin-shell">
     <aside class="admin-side" id="side">
       <button class="admin-nav-item" data-tab="overview">${icons.home} ${T("نظرة عامة", "Overview")}</button>
-      <button class="admin-nav-item" data-tab="stores">${icons.store} ${T("المتاجر", "Stands")}</button>
+      <button class="admin-nav-item" data-tab="stores">${icons.store} ${T("الشركاء", "Stands")}</button>
       <button class="admin-nav-item" data-tab="areas">${icons.pin} ${T("المناطق", "Areas")}</button>
       <button class="admin-nav-item" data-tab="products">${icons.tag} ${T("المنتجات", "Products")}</button>
       <button class="admin-nav-item" data-tab="orders">${icons.box} ${T("الطلبات", "Orders")} <span class="count" id="newCount"></span></button>
@@ -121,7 +122,7 @@ async function renderOverview() {
   const latest = orders.slice(0, 5);
   $("#main").innerHTML = `
     <div class="stats-grid">
-      <div class="card stat"><span class="label">${T("المتاجر", "Stands")}</span><span class="value">${s.stores}</span><span class="sub">${T("ستاند مسجل", "registered")}</span></div>
+      <div class="card stat"><span class="label">${T("الشركاء", "Stands")}</span><span class="value">${s.stores}</span><span class="sub">${T("ستاند مسجل", "registered")}</span></div>
       <div class="card stat"><span class="label">${T("المنتجات", "Products")}</span><span class="value">${s.products}</span><span class="sub">${T("منتج معروض", "listed")}</span></div>
       <div class="card stat"><span class="label">${T("المناطق", "Areas")}</span><span class="value">${s.areas || 0}</span><span class="sub">${T("منطقة نشطة", "active")}</span></div>
       <div class="card stat"><span class="label">${T("الطلبات", "Orders")}</span><span class="value">${s.orders}</span><span class="sub">${s.newOrders} ${T("طلب جديد", "new")}</span></div>
@@ -134,7 +135,7 @@ async function renderOverview() {
         <button class="btn btn-outline btn-sm" data-go="orders">${T("كل الطلبات", "All orders")}</button>
       </div>
       ${latest.length ? `<div class="table-wrap"><table class="table">
-        <thead><tr><th>${T("الطلب", "Order")}</th><th>${T("العميل", "Customer")}</th><th>${T("المتجر", "Stand")}</th><th>${T("الإجمالي", "Total")}</th><th>${T("الحالة", "Status")}</th><th>${T("التاريخ", "Date")}</th></tr></thead>
+        <thead><tr><th>${T("الطلب", "Order")}</th><th>${T("العميل", "Customer")}</th><th>${T("الشريك", "Stand")}</th><th>${T("الإجمالي", "Total")}</th><th>${T("الحالة", "Status")}</th><th>${T("التاريخ", "Date")}</th></tr></thead>
         <tbody>
           ${latest.map((o) => `<tr style="cursor:pointer" data-order="${esc(o.id)}">
             <td class="bold" dir="ltr" style="text-align:start">${esc(o.order_number)}</td>
@@ -150,7 +151,7 @@ async function renderOverview() {
     <div class="card">
       <div class="panel-head"><h2>${T("اختصارات", "Shortcuts")}</h2></div>
       <div class="panel-body row" style="flex-wrap:wrap;gap:8px">
-        <button class="btn btn-sm" data-add-store>${icons.plus} ${T("متجر جديد", "New stand")}</button>
+        <button class="btn btn-sm" data-add-store>${icons.plus} ${T("شريك جديد", "New stand")}</button>
         <button class="btn btn-sm btn-outline" data-add-product>${icons.plus} ${T("منتج جديد", "New product")}</button>
         <button class="btn btn-sm btn-outline" data-add-area>${icons.plus} ${T("منطقة جديدة", "New area")}</button>
         <a class="btn btn-sm btn-outline" href="track.html" target="_blank">${T("صفحة تتبع الطلب", "Tracking page")}</a>
@@ -167,7 +168,7 @@ async function renderOverview() {
   if (rd) rd.addEventListener("click", () => { if (confirm(T("هترجع البيانات التجريبية لحالتها الأصلية. تكمل؟", "Reset demo data to its original state?"))) db.reset(); });
 }
 
-/* ----------------------------------------------------------------- المتاجر */
+/* ----------------------------------------------------------------- الشركاء */
 async function renderStores() {
   state.stores = await db.stores({ includeInactive: true });
   state.areas = await db.areas();
@@ -178,18 +179,19 @@ async function renderStores() {
   $("#main").innerHTML = `
     <div class="card">
       <div class="panel-head">
-        <h2>${T("المتاجر", "Stands")} (${state.stores.length})</h2>
+        <h2>${T("الشركاء", "Stands")} (${state.stores.length})</h2>
         <div class="panel-tools">
-          <button class="btn btn-sm" data-add-store>${icons.plus} ${T("متجر جديد", "New stand")}</button>
+          <button class="btn btn-sm" data-add-store>${icons.plus} ${T("شريك جديد", "New stand")}</button>
         </div>
       </div>
       ${state.stores.length ? `<div class="table-wrap"><table class="table">
-        <thead><tr><th>${T("المتجر", "Stand")}</th><th>${T("المدينة", "City")}</th><th>${T("المنتجات", "Products")}</th><th>${T("الحالة", "Status")}</th><th></th></tr></thead>
+        <thead><tr><th>${T("الشريك", "Stand")}</th><th>${T("صاحب الستاند", "Owner")}</th><th>${T("المنطقة", "Area")}</th><th>${T("المنتجات", "Products")}</th><th>${T("الحالة", "Status")}</th><th></th></tr></thead>
         <tbody>
         ${state.stores.map((s) => `<tr>
           <td><div class="cell-main"><img src="${esc(s.logo_url || s.cover_url || "")}" alt="">
             <div class="t"><div class="n">${esc(!isAr && s.name_en ? s.name_en : s.name)}</div><div class="s" dir="ltr">/${esc(s.slug)}</div></div></div></td>
-          <td class="small">${esc([s.area, s.city].filter(Boolean).join(" · "))}</td>
+          <td class="small">${esc(s.owner_name || "—")}</td>
+          <td class="small">${esc([s.area, cityLabel(s.city)].filter(Boolean).join(" · "))}</td>
           <td class="small">${counts[s.id] || 0}</td>
           <td>${s.is_active ? `<span class="badge badge-delivered">${T("ظاهر", "Live")}</span>` : `<span class="badge">${T("مخفي", "Hidden")}</span>`}</td>
           <td><div class="row-actions">
@@ -198,7 +200,7 @@ async function renderStores() {
             <button class="icon-btn" style="width:34px;height:34px;color:var(--red)" title="${T("حذف", "Delete")}" data-del-store="${esc(s.id)}">${icons.trash}</button>
           </div></td>
         </tr>`).join("")}
-        </tbody></table></div>` : emptyState(T("لسه مفيش متاجر", "No stands yet"), T("اضغط «متجر جديد» وابدأ", "Add your first stand"))}
+        </tbody></table></div>` : emptyState(T("لسه مفيش شركاء", "No stands yet"), T("اضغط «شريك جديد» وابدأ", "Add your first stand"))}
     </div>`;
 
   $$("#main [data-add-store]").forEach((b) => b.addEventListener("click", () => openStoreForm()));
@@ -206,26 +208,27 @@ async function renderStores() {
   $$("#main [data-toggle-store]").forEach((b) => b.addEventListener("click", async () => {
     const s = state.stores.find((x) => x.id === b.dataset.toggleStore);
     await db.saveStore({ ...s, is_active: !s.is_active });
-    toast(s.is_active ? T("المتجر اتخفي", "Stand hidden") : T("المتجر بقى ظاهر", "Stand is live"), "ok");
+    toast(s.is_active ? T("الشريك اتخفي", "Stand hidden") : T("الشريك بقى ظاهر", "Stand is live"), "ok");
     renderStores();
   }));
   $$("#main [data-del-store]").forEach((b) => b.addEventListener("click", async () => {
     const s = state.stores.find((x) => x.id === b.dataset.delStore);
     if (!confirm(T(`هتحذف «${s.name}» وكل منتجاته. متأكد؟`, `Delete “${s.name}” and all its products?`))) return;
     await db.deleteStore(s.id);
-    toast(T("المتجر اتحذف", "Stand deleted"), "ok");
+    toast(T("الشريك اتحذف", "Stand deleted"), "ok");
     renderStores();
   }));
 }
 
 function openStoreForm(store) {
-  const s = store || { name: "", name_en: "", slug: "", city: "", area: "", area_slug: (state.areas && state.areas[0] && state.areas[0].slug) || "", phone: "", whatsapp: "", description: "", cover_url: "", logo_url: "", is_active: true };
+  const s = store || { name: "", name_en: "", slug: "", city: "", area: "", area_slug: (state.areas && state.areas[0] && state.areas[0].slug) || "", owner_name: "", phone: "", whatsapp: "", description: "", cover_url: "", logo_url: "", is_active: true };
   const isNew = !store;
   const { close } = openModal({
-    title: isNew ? T("متجر جديد", "New stand") : T("تعديل المتجر", "Edit stand"),
+    title: isNew ? T("شريك جديد", "New stand") : T("تعديل الشريك", "Edit stand"),
     body: `
       <div class="form-grid">
-        <div class="field"><label>${T("اسم المتجر *", "Stand name *")}</label><input class="input" id="f_name" value="${esc(s.name)}" placeholder="مثال: ستاند نور"></div>
+        <div class="field"><label>${T("اسم الشريك *", "Stand name *")}</label><input class="input" id="f_name" value="${esc(s.name)}" placeholder="مثال: ستاند نور"></div>
+        <div class="field"><label>${T("اسم صاحب الستاند", "Stand owner name")}</label><input class="input" id="f_owner" value="${esc(s.owner_name || "")}" placeholder="مثال: محمد عادل"></div>
         <div class="form-grid two">
           <div class="field"><label>${T("الاسم بالإنجليزي (لدليل A-Z)", "English name (A–Z)")}</label><input class="input" id="f_name_en" value="${esc(s.name_en || "")}" dir="ltr" style="text-align:left" placeholder="NOUR STAND"></div>
           <div class="field"><label>${T("الرابط (slug)", "Slug")}</label><input class="input" id="f_slug" value="${esc(s.slug)}" dir="ltr" style="text-align:left" placeholder="nour"><div class="field-hint">store.html?slug=…</div></div>
@@ -243,9 +246,18 @@ function openStoreForm(store) {
           <input type="file" accept="image/*" id="f_cover_file" hidden>
           <button type="button" class="btn btn-outline btn-sm" id="pickCover" style="justify-self:start">${icons.image} ${T("ارفع صورة", "Upload image")}</button>
         </div>
-        <div class="field"><label>${T("اللوجو", "Logo")}</label><input class="input" id="f_logo" value="${esc(s.logo_url || "")}" dir="ltr" style="text-align:left" placeholder="لينك صورة اللوجو">
+        <div class="field"><label>${T("لوجو الشريك", "Partner logo")}</label>
+          <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap">
+            <img id="f_logo_preview" alt="" src="${esc(s.logo_url || "")}" style="width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--blue-soft);${s.logo_url ? "" : "display:none"}">
+            <input class="input" id="f_logo" value="${esc(s.logo_url || "")}" dir="ltr" style="text-align:left;flex:1;min-width:180px" placeholder="${T("لينك اللوجو أو ارفع/ولّد واحد", "Logo link, upload or generate one")}">
+          </div>
           <input type="file" accept="image/*" id="f_logo_file" hidden>
-          <button type="button" class="btn btn-outline btn-sm" id="pickLogo" style="justify-self:start">${icons.image} ${T("ارفع لوجو", "Upload logo")}</button>
+          <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="pickLogo">${icons.image} ${T("ارفع لوجو", "Upload logo")}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="genLogo">${T("ولّد لوجو بالحروف", "Generate initials logo")}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="clearLogo">${T("امسح اللوجو", "Remove logo")}</button>
+          </div>
+          <div class="field-hint">${T("اللوجو المرفوع بياخد الأولوية. لو الشريك ملوش لوجو، ولّد واحد بالحروف الأولى.", "An uploaded logo always wins. If the partner has none, generate one from the initials.")}</div>
         </div>
         <label class="row small" style="gap:8px"><input type="checkbox" id="f_active" ${s.is_active !== false ? "checked" : ""}> ${T("ظاهر في الموقع", "Visible on site")}</label>
       </div>`,
@@ -268,13 +280,35 @@ function openStoreForm(store) {
   uploadTo("#pickCover", "#f_cover_file");
   uploadTo("#pickLogo", "#f_logo_file");
 
+  /* اللوجو: رفع / توليد / مسح — المرفوع بياخد الأولوية دايمًا */
+  let logoUploaded = false;
+  const logoInput = $("#f_logo"), logoPreview = $("#f_logo_preview");
+  const setLogo = (url, uploaded) => {
+    logoInput.value = url || "";
+    if (url) { logoPreview.src = url; logoPreview.style.display = "block"; } else { logoPreview.removeAttribute("src"); logoPreview.style.display = "none"; }
+    if (uploaded) logoUploaded = true;
+  };
+  $("#f_logo_file").addEventListener("change", () => { logoUploaded = true; });
+  logoInput.addEventListener("input", () => {
+    const v = logoInput.value.trim();
+    if (v) { logoPreview.src = v; logoPreview.style.display = "block"; } else { logoPreview.style.display = "none"; }
+  });
+  $("#genLogo").addEventListener("click", () => {
+    if (logoUploaded) { toast(T("في لوجو مرفوع — امسحه الأول لو عايز تولّد واحد", "A logo is uploaded — remove it first to generate one"), "err"); return; }
+    const owner = $("#f_owner").value.trim(), name = $("#f_name").value.trim();
+    setLogo(makeLogoTile(owner || name, owner || name || s.slug));
+    toast(T("اللوجو اتولّد — تقدر تحفظ", "Logo generated — save to keep it"), "ok");
+  });
+  $("#clearLogo").addEventListener("click", () => { logoUploaded = false; setLogo(""); });
+
   $("[data-cancel]").addEventListener("click", close);
   $("#saveStore").addEventListener("click", async () => {
     const name = $("#f_name").value.trim();
-    if (!name) { toast(T("اكتب اسم المتجر", "Enter the stand name"), "err"); return; }
+    if (!name) { toast(T("اكتب اسم الشريك", "Enter the stand name"), "err"); return; }
     const data = {
       id: s.id, name, slug: (slug.value.trim() || slugify(name)),
       name_en: $("#f_name_en").value.trim(), city: $("#f_city").value.trim(), area: $("#f_area").value.trim(),
+      owner_name: $("#f_owner").value.trim(),
       area_slug: $("#f_area_slug") ? $("#f_area_slug").value : s.area_slug,
       phone: $("#f_phone").value.trim(), whatsapp: $("#f_phone").value.trim(),
       description: $("#f_desc").value.trim(), cover_url: $("#f_cover").value.trim(),
@@ -282,7 +316,7 @@ function openStoreForm(store) {
     };
     try {
       await db.saveStore(data);
-      toast(T("المتجر اتحفظ", "Stand saved"), "ok");
+      toast(T("الشريك اتحفظ", "Stand saved"), "ok");
       close();
       setTab("stores");
     } catch (err) { toast(T("مشكلة", "Error") + ": " + err.message, "err"); }
@@ -304,7 +338,7 @@ async function renderProducts() {
         <h2>${T("المنتجات", "Products")} (${all.length})</h2>
         <div class="panel-tools">
           <select class="select" id="storeFilter">
-            <option value="">${T("كل المتاجر", "All stands")}</option>
+            <option value="">${T("كل الشركاء", "All stands")}</option>
             ${state.stores.map((s) => `<option value="${esc(s.id)}">${esc(!isAr && s.name_en ? s.name_en : s.name)}</option>`).join("")}
           </select>
           <div class="search-wrap"><input class="search-field" id="pSearch" placeholder="${T("دور على منتج…", "Search products…")}"></div>
@@ -321,7 +355,7 @@ async function renderProducts() {
       .filter((p) => !storeId || p.store_id === storeId)
       .filter((p) => !term || p.title.toLowerCase().includes(term));
     $("#pTable").innerHTML = list.length ? `<div class="table-wrap"><table class="table">
-      <thead><tr><th>${T("المنتج", "Product")}</th><th>${T("المتجر", "Stand")}</th><th>${T("القسم", "Category")}</th><th>${T("السعر", "Price")}</th><th>${T("المقاسات", "Sizes")}</th><th>${T("الحالة", "Status")}</th><th></th></tr></thead>
+      <thead><tr><th>${T("المنتج", "Product")}</th><th>${T("الشريك", "Stand")}</th><th>${T("القسم", "Category")}</th><th>${T("السعر", "Price")}</th><th>${T("المقاسات", "Sizes")}</th><th>${T("الحالة", "Status")}</th><th></th></tr></thead>
       <tbody>
       ${list.map((p) => `<tr>
         <td><div class="cell-main"><img src="${esc(p.image_url || "")}" alt="">
@@ -378,7 +412,7 @@ function openProductForm(product) {
     body: `
       <div class="form-grid">
         <div class="form-grid two">
-          <div class="field"><label>${T("المتجر *", "Stand *")}</label>
+          <div class="field"><label>${T("الشريك *", "Stand *")}</label>
             <select class="select" id="p_store">${state.stores.map((s) => `<option value="${esc(s.id)}" ${s.id === p.store_id ? "selected" : ""}>${esc(!isAr && s.name_en ? s.name_en : s.name)}</option>`).join("")}</select>
           </div>
           <div class="field"><label>${T("القسم", "Category")}</label>
@@ -508,7 +542,7 @@ async function renderAreas() {
   $$("#main [data-edit-area]").forEach((b) => b.addEventListener("click", () => openAreaForm(areas.find((a) => a.id === b.dataset.editArea))));
   $$("#main [data-del-area]").forEach((b) => b.addEventListener("click", async () => {
     const a = areas.find((x) => x.id === b.dataset.delArea);
-    if (!confirm(T(`هتحذف منطقة «${a.name_ar}». المتاجر مش هتتحذف. تكمل؟`, `Delete the area “${a.name_ar}”? Stands stay.`))) return;
+    if (!confirm(T(`هتحذف منطقة «${a.name_ar}». الشركاء مش هتتحذف. تكمل؟`, `Delete the area “${a.name_ar}”? Stands stay.`))) return;
     await db.deleteArea(a.id);
     toast(T("المنطقة اتحذفت", "Area deleted"), "ok");
     renderAreas();
@@ -592,7 +626,7 @@ async function renderOrders() {
       .filter((o) => !cur || o.status === cur)
       .filter((o) => !term || `${o.order_number} ${o.customer_name} ${o.customer_phone}`.toLowerCase().includes(term));
     $("#oTable").innerHTML = list.length ? `<div class="table-wrap"><table class="table">
-      <thead><tr><th>${T("رقم الطلب", "Order")}</th><th>${T("العميل", "Customer")}</th><th>${T("المتجر", "Stand")}</th><th>${T("المنتجات", "Items")}</th><th>${T("الإجمالي", "Total")}</th><th>${T("الحالة", "Status")}</th><th></th></tr></thead>
+      <thead><tr><th>${T("رقم الطلب", "Order")}</th><th>${T("العميل", "Customer")}</th><th>${T("الشريك", "Stand")}</th><th>${T("المنتجات", "Items")}</th><th>${T("الإجمالي", "Total")}</th><th>${T("الحالة", "Status")}</th><th></th></tr></thead>
       <tbody>${list.map((o) => `<tr>
         <td class="bold" dir="ltr" style="text-align:start">${esc(o.order_number)}<div class="tiny muted" style="text-align:start">${esc(fmtDate(o.created_at))}</div></td>
         <td>${esc(o.customer_name)}<div class="tiny muted" dir="ltr" style="text-align:start">${esc(o.customer_phone)}</div></td>

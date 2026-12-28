@@ -1,4 +1,4 @@
-import { T } from "../i18n.js";
+import { T, isAr } from "../i18n.js";
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { productCard, bindQuickAdd } from "../cards.js";
@@ -25,7 +25,7 @@ async function render() {
 (async function init() {
   if (!slug) { location.replace("stands.html"); return; }
   store = await db.storeBySlug(slug);
-  if (!store) { $("#storeHead").innerHTML = emptyState(T("المتجر مش موجود", "Stand not found"), T("يمكن اللينك غلط أو المتجر اتشال", "The link may be wrong or the stand was removed")); return; }
+  if (!store) { $("#storeHead").innerHTML = emptyState(T("الشريك مش موجود", "Stand not found"), T("يمكن اللينك غلط أو الشريك اتشال", "The link may be wrong or the stand was removed")); return; }
   document.title = `${isAr ? store.name : (store.name_en || store.name)} — Stand`;
 
   const products = await db.products({ storeId: store.id });
@@ -37,6 +37,7 @@ async function render() {
         <div class="grow">
           <div class="kicker">${esc(store.name_en || "")}</div>
           <h1>${esc(store.name)}</h1>
+          ${store.owner_name ? `<div class="tiny muted" style="margin:2px 0 4px">${T("صاحب الستاند", "Owner")}: ${esc(store.owner_name)}</div>` : ""}
           <div class="city">${icons.pin}<a href="area.html?slug=${encodeURIComponent(store.area_slug || "")}">${esc([isAr ? store.area : (store.area_en || store.area), cityLabel(store.city)].filter(Boolean).join(" · "))}</a></div>
         </div>
         <a class="btn btn-outline btn-sm" href="https://wa.me/${String(store.whatsapp || store.phone || "").replace(/\D/g, "")}" target="_blank" rel="noopener">${icons.whatsapp} ${T("تواصل", "Contact")}</a>

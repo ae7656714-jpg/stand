@@ -27,7 +27,7 @@ async function render() {
 
   $("#list").innerHTML = keys.length
     ? keys.map((k) => `<div class="az-group"><h3>${k}</h3>${groups[k].map(azRow).join("")}</div>`).join("")
-    : emptyState(T("مفيش متاجر بالحرف ده", "No stands under this letter"), T("جرّب حرف تاني أو امسح البحث", "Try another letter or clear the search"));
+    : emptyState(T("مفيش شركاء بالحرف ده", "No stands under this letter"), T("جرّب حرف تاني أو امسح البحث", "Try another letter or clear the search"));
   $("#storeGrid").innerHTML = stores.slice(0, 8).map(storeCard).join("");
 }
 
