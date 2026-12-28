@@ -1,12 +1,15 @@
 /* ==========================================================================
-   الهيدر والفوتر والشريط السفلي — بيتحقنوا في كل صفحة
+   الهيدر والفوتر والشريط السفلي
    ========================================================================== */
 import { CFG, icons, cart, $$ } from "./util.js";
 import { MODE } from "./db.js";
 
 const NAV = [
   { key: "home", href: "index.html", label: "الرئيسية" },
-  { key: "stores", href: "stores.html", label: "المتاجر" }
+  { key: "products", href: "products.html", label: "المنتجات" },
+  { key: "stands", href: "stands.html", label: "المتاجر" },
+  { key: "areas", href: "areas.html", label: "المناطق" },
+  { key: "offers", href: "offers.html", label: "العروض" }
 ];
 
 export function mountLayout(active = "") {
@@ -14,20 +17,19 @@ export function mountLayout(active = "") {
   header.className = "site-header";
   header.innerHTML = `
     <div class="wrap header-inner">
-      <a class="brand" href="index.html" aria-label="${CFG.siteName}">
-        <span class="brand-mark">س</span>
-        <span>${CFG.siteName}<small>STAND · CLOTHING</small></span>
+      <a class="brand" href="index.html" aria-label="Stand">
+        <img class="mark" src="assets/img/logo-badge.png" alt="Stand">
+        <span class="word">Stand<span>.</span></span>
       </a>
       <nav class="nav">
         ${NAV.map((n) => `<a href="${n.href}" data-nav="${n.key}">${n.label}</a>`).join("")}
       </nav>
       <div class="header-actions">
-        <a class="icon-btn" href="stores.html" aria-label="بحث">${icons.search}</a>
+        <a class="icon-btn" href="products.html" aria-label="بحث">${icons.search}</a>
         <a class="icon-btn" href="cart.html" aria-label="السلة">
-          ${icons.cart}
-          <span class="cart-count empty" data-cart-count>0</span>
+          ${icons.cart}<span class="cart-count empty" data-cart-count>0</span>
         </a>
-        <a class="icon-btn" href="admin.html" aria-label="دخول الإدارة" title="دخول الإدارة">${icons.lock}</a>
+        <a class="icon-btn" href="admin.html" aria-label="لوحة التحكم" title="لوحة التحكم">${icons.lock}</a>
       </div>
     </div>`;
 
@@ -35,32 +37,39 @@ export function mountLayout(active = "") {
   bottom.className = "bottom-nav";
   bottom.innerHTML = `
     <a href="index.html" data-nav="home">${icons.home}<span>الرئيسية</span></a>
-    <a href="stores.html" data-nav="stores">${icons.store}<span>المتاجر</span></a>
+    <a href="stands.html" data-nav="stands">${icons.store}<span>المتاجر</span></a>
+    <a href="offers.html" data-nav="offers">${icons.tag}<span>العروض</span></a>
     <a href="cart.html" data-nav="cart">${icons.cart}<span>السلة</span><span class="dot hidden" data-cart-dot></span></a>`;
 
   const footer = document.createElement("footer");
   footer.className = "site-footer";
   footer.innerHTML = `
     <div class="wrap footer-inner">
-      <div>
-        <div class="brand" style="margin-bottom:8px"><span class="brand-mark">س</span><span>${CFG.siteName}</span></div>
-        <p class="small muted" style="max-width:34ch">${CFG.tagline} — كل ستاندات الملابس في مكان واحد، اطلب أونلاين والدفع عند الاستلام.</p>
+      <div class="footer-brand">
+        <img src="assets/img/logo-wordmark-white.png" alt="Stand">
+        <p>ستاند — سوق ستاندات الملابس. اطلب من الستاند اللي بتحبه، والدفع عند الاستلام.</p>
       </div>
       <div>
-        <h4>تسوق</h4>
-        <a href="index.html">الرئيسية</a>
-        <a href="stores.html">كل المتاجر</a>
+        <h4>Shop</h4>
+        <a href="products.html">كل المنتجات</a>
+        <a href="offers.html">العروض والخصومات</a>
+        <a href="stands.html">دليل المتاجر</a>
+        <a href="areas.html">تسوق بالمنطقة</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="track.html">تتبع طلبك</a>
         <a href="cart.html">سلة المشتريات</a>
-        <a href="track.html">تتبع طلب</a>
+        <a href="https://wa.me/${(CFG.adminWhatsapp || "").replace(/\D/g, "")}" target="_blank" rel="noopener">تواصل معنا</a>
       </div>
       <div>
-        <h4>تواصل</h4>
-        <a href="https://wa.me/${(CFG.adminWhatsapp || "").replace(/\D/g, "")}" target="_blank" rel="noopener">واتساب الموقع</a>
-        <a href="admin.html">دخول الإدارة</a>
+        <h4>Admin</h4>
+        <a href="admin.html">دخول لوحة التحكم</a>
+        <a href="SETUP.md">دليل التشغيل</a>
       </div>
     </div>
     <div class="wrap footer-bottom">
-      <span>© ${new Date().getFullYear()} ${CFG.siteName} — جميع الحقوق محفوظة.</span>
+      <span>© ${new Date().getFullYear()} Stand — جميع الحقوق محفوظة.</span>
       <span>الدفع عند الاستلام · شحن لكل المحافظات</span>
     </div>`;
 
@@ -72,7 +81,7 @@ export function mountLayout(active = "") {
   if (MODE === "demo") {
     const bar = document.createElement("div");
     bar.className = "demo-bar";
-    bar.innerHTML = "نسخة تجريبية — البيانات محفوظة في المتصفح بس. لربط قاعدة البيانات الحقيقية شوف ملف <b>SETUP.md</b> في الريبو.";
+    bar.innerHTML = "نسخة تجريبية — البيانات في المتصفح. لربط الداتابيز شوف <b>SETUP.md</b>.";
     document.body.prepend(bar);
   }
 

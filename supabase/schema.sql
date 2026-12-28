@@ -16,14 +16,16 @@ create table if not exists public.categories (
 );
 
 insert into public.categories (slug, name_ar, sort_order) values
-  ('dresses',     'فساتين',        1),
-  ('abayas',      'عبايات',        2),
-  ('tops',        'بلوزات وتوب',   3),
-  ('shirts',      'قمصان رجالي',   4),
-  ('shoes',       'أحذية',         5),
-  ('bags',        'شنط',           6),
-  ('accessories', 'إكسسوارات',     7),
-  ('kids',        'أطفال',         8)
+  ('tshirts',     'تيشيرتات',      1),
+  ('shirts',      'قمصان',         2),
+  ('pants',       'بناطيل',        3),
+  ('jackets',     'جواكيت',        4),
+  ('dresses',     'فساتين',        5),
+  ('abayas',      'عبايات',        6),
+  ('shoes',       'أحذية',         7),
+  ('bags',        'شنط',           8),
+  ('accessories', 'إكسسوارات',     9),
+  ('kids',        'أطفال',        10)
 on conflict (slug) do update set name_ar = excluded.name_ar, sort_order = excluded.sort_order;
 
 -- ============================================================================
@@ -69,16 +71,45 @@ as $$
   select exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin');
 $$;
 
+
 -- ============================================================================
--- 3) المتاجر / الستاندات
+-- 3) المناطق (Shop by area)
+-- ============================================================================
+create table if not exists public.areas (
+  id          uuid primary key default gen_random_uuid(),
+  slug        text not null unique,
+  name_ar     text not null,
+  name_en     text,
+  city        text,
+  image_url   text,
+  status      text not null default 'active' check (status in ('active', 'coming_soon')),
+  sort_order  int not null default 0,
+  created_at  timestamptz not null default now()
+);
+
+insert into public.areas (slug, name_ar, name_en, city, image_url, status, sort_order) values
+  ('nasr-city',   'مدينة نصر',      'Nasr City',   'القاهرة',    'assets/img/products/p01.webp', 'active', 1),
+  ('heliopolis',  'مصر الجديدة',    'Heliopolis',  'القاهرة',    'assets/img/products/p02.webp', 'active', 2),
+  ('downtown',    'وسط البلد',      'Downtown',    'القاهرة',    'assets/img/products/p11.webp', 'active', 3),
+  ('maadi',       'المعادي',        'Maadi',       'القاهرة',    'assets/img/products/p13.webp', 'active', 4),
+  ('mohandessin', 'المهندسين',      'Mohandessin', 'الجيزة',     'assets/img/products/p17.webp', 'active', 5),
+  ('dokki',       'الدقي',          'Dokki',       'الجيزة',     'assets/img/products/p07.webp', 'active', 6),
+  ('smouha',      'سموحة',          'Smouha',      'الإسكندرية', 'assets/img/products/p06.webp', 'active', 7),
+  ('tagamoa',     'التجمع الخامس',  'Fifth Settlement', 'القاهرة', 'assets/img/products/p10.webp', 'coming_soon', 8)
+on conflict (slug) do nothing;
+
+-- ============================================================================
+-- 4) المتاجر / الستاندات
 -- ============================================================================
 create table if not exists public.stores (
   id          uuid primary key default gen_random_uuid(),
   owner_id    uuid references auth.users(id) on delete set null,   -- فاضي = متجر تابع للإدارة
   name        text not null,
+  name_en     text,
   slug        text not null unique,
   city        text,
   area        text,
+  area_slug   text references public.areas(slug) on update cascade on delete set null,
   description text,
   phone       text,
   whatsapp    text,
@@ -292,6 +323,7 @@ grant execute on function public.get_order(text, text) to anon, authenticated;
 -- 8) صلاحيات الوصول (Row Level Security)
 -- ============================================================================
 alter table public.categories  enable row level security;
+alter table public.areas       enable row level security;
 alter table public.profiles    enable row level security;
 alter table public.stores      enable row level security;
 alter table public.products    enable row level security;
@@ -303,6 +335,12 @@ drop policy if exists categories_read on public.categories;
 create policy categories_read on public.categories for select using (true);
 drop policy if exists categories_admin on public.categories;
 create policy categories_admin on public.categories for all using (public.is_admin()) with check (public.is_admin());
+
+-- المناطق: قراءة للكل، تعديل للإدارة
+drop policy if exists areas_read on public.areas;
+create policy areas_read on public.areas for select using (true);
+drop policy if exists areas_admin on public.areas;
+create policy areas_admin on public.areas for all using (public.is_admin()) with check (public.is_admin());
 
 -- الحسابات: كل واحد يشوف حسابه، والإدارة تشوف الكل
 drop policy if exists profiles_read_own on public.profiles;
@@ -385,19 +423,25 @@ create policy "product images admin delete" on storage.objects
 -- ============================================================================
 -- 10) بيانات تجريبية (اختياري — امسح القسم ده لو مش عايزه)
 -- ============================================================================
-insert into public.stores (name, slug, city, area, description, phone, whatsapp, cover_url, logo_url, sort_order)
+insert into public.stores (name, name_en, slug, city, area, area_slug, description, phone, whatsapp, cover_url, logo_url, sort_order)
 values
-  ('ستاند نور',      'nour',       'القاهرة',    'مدينة نصر', 'فساتين وسواريهات ومناسبات — قطع محدودة بتتغير كل أسبوع.', '01001234567', '01001234567', 'assets/img/products/p01.webp', 'assets/img/products/p05.webp', 1),
-  ('بيت العبايات',   'abaya-house','القاهرة',    'مصر الجديدة','عبايات خليجي وسادة وشغل يد — مقاسات من S لـ 3XL.',      '01112345678', '01112345678', 'assets/img/products/p02.webp', 'assets/img/products/p03.webp', 2),
-  ('تريندز رجالي',   'trendz',     'القاهرة',    'المعادي',    'قمصان وتيشيرتات رجالي بأسعار الجملة.',                   '01223456789', '01223456789', 'assets/img/products/p11.webp', 'assets/img/products/p13.webp', 3),
-  ('أزياء الصفا',    'elsafa',     'الإسكندرية', 'سموحة',      'كاجوال بناتي — توبات وفساتين صيفي.',                     '01034567890', '01034567890', 'assets/img/products/p04.webp', 'assets/img/products/p08.webp', 4),
-  ('كيدز ستاند',     'kids-stand', 'الجيزة',     'الدقي',      'ملابس أطفال من سنة لـ 12 سنة.',                          '01145678901', '01145678901', 'assets/img/products/p07.webp', 'assets/img/products/p09.webp', 5),
-  ('خطوة ستاند',     'khatwa',     'القاهرة',    'المهندسين',  'أحذية وشنط ونظارات — ماركات محلية ومستوردة.',             '01256789012', '01256789012', 'assets/img/products/p17.webp', 'assets/img/products/p22.webp', 6)
+  ('ستريت لاب',    'STREET LAB',  'street-lab',  'القاهرة',    'وسط البلد',  'downtown',    'ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.', '01001112223', '01001112223', 'assets/img/products/p12.webp', 'assets/img/products/p14.webp', 1),
+  ('ستاند نور',    'NOUR STAND',  'nour',        'القاهرة',    'مدينة نصر',  'nasr-city',   'فساتين وسواريهات ومناسبات — قطع محدودة.',              '01001234567', '01001234567', 'assets/img/products/p01.webp', 'assets/img/products/p05.webp', 2),
+  ('بيت العبايات', 'ABAYA HOUSE', 'abaya-house', 'القاهرة',    'مصر الجديدة','heliopolis',  'عبايات خليجي وسادة وشغل يد — من S لـ 3XL.',             '01112345678', '01112345678', 'assets/img/products/p02.webp', 'assets/img/products/p03.webp', 3),
+  ('تريندز رجالي', 'TRENDZ',      'trendz',      'القاهرة',    'المعادي',    'maadi',       'قمصان وتيشيرتات رجالي بأسعار الجملة.',                  '01223456789', '01223456789', 'assets/img/products/p11.webp', 'assets/img/products/p13.webp', 4),
+  ('ذا فينتاج',    'THE VINTAGE', 'the-vintage', 'القاهرة',    'مصر الجديدة','heliopolis',  'قطع فينتاج مختارة — كل قطعة واحدة بس.',                 '01099887766', '01099887766', 'assets/img/products/p15.webp', 'assets/img/products/p09.webp', 5),
+  ('أزياء الصفا',  'ELSAFA',      'elsafa',      'الإسكندرية', 'سموحة',      'smouha',      'كاجوال بناتي — توبات وفساتين صيفي.',                    '01034567890', '01034567890', 'assets/img/products/p04.webp', 'assets/img/products/p08.webp', 6),
+  ('كيدز ستاند',   'KIDS STAND',  'kids-stand',  'الجيزة',     'الدقي',      'dokki',       'ملابس أطفال من سنة لـ 12 سنة.',                         '01145678901', '01145678901', 'assets/img/products/p07.webp', 'assets/img/products/p09.webp', 7),
+  ('خطوة ستاند',   'KHATWA',      'khatwa',      'القاهرة',    'المهندسين',  'mohandessin', 'أحذية وشنط ونظارات — ماركات محلية ومستوردة.',            '01256789012', '01256789012', 'assets/img/products/p17.webp', 'assets/img/products/p22.webp', 8)
 on conflict (slug) do nothing;
 
 insert into public.products (store_id, title, category_slug, price, compare_at_price, sizes, colors, image_url, images, stock, description)
 select s.id, v.title, v.cat, v.price, v.compare, v.sizes, v.colors, v.img, array[v.img], 10, v.descr
 from (values
+  ('street-lab',  'تيشيرت أوفرسايز أسود',   'tshirts',      450::numeric,  650::numeric, array['S','M','L','XL'],  array['أسود','أبيض'], 'assets/img/products/p12.webp', 'قطن ثقيل 240 جرام، قصة أوفرسايز.'),
+  ('street-lab',  'هودي رمادي',              'jackets',      620::numeric,  900::numeric, array['M','L','XL'],      array['رمادي','أسود'], 'assets/img/products/p09.webp', 'هودي بجيب كنجارو وقماش دافئ.'),
+  ('street-lab',  'جاكيت كاروهات',           'jackets',      850::numeric, 1100::numeric, array['M','L','XL'],      array['أحمر','كحلي'],  'assets/img/products/p11.webp', 'جاكيت شتوي بقماش بلايد.'),
+  ('street-lab',  'تيشيرت أبيض بيسك',        'tshirts',      320::numeric, null::numeric, array['S','M','L','XL'],  array['أبيض','أسود'],  'assets/img/products/p14.webp', 'تيشيرت بيسك قطن 100%.'),
   ('nour',        'فستان سواريه بطبعات',   'dresses',     1450::numeric, 1800::numeric, array['S','M','L','XL'], array['أسود','نبيتي'], 'assets/img/products/p01.webp', 'فستان سواريه بقماش ستان ثقيل، مبطّن من الداخل.'),
   ('nour',        'فستان كورسيه أسود',     'dresses',     1250::numeric, null::numeric, array['S','M','L'],      array['أسود','بني'],   'assets/img/products/p02.webp', 'كورسيه بتفاصيل جلد وشكير منفصل.'),
   ('nour',        'فستان منقط أبيض',       'dresses',      780::numeric, null::numeric, array['M','L','XL'],     array['أبيض','بيج'],   'assets/img/products/p04.webp', 'فستان صيفي خفيف بمنقط، قماش قطن.'),
@@ -406,7 +450,7 @@ from (values
   ('trendz',      'قميص كاروهات أزرق',     'shirts',       540::numeric,  650::numeric, array['M','L','XL','2XL'], array['أزرق','كحلي'], 'assets/img/products/p11.webp', 'قميص كاروهات قطن، مناسب للشغل واللبس اليومي.'),
   ('trendz',      'قميص بلايد رجالي',      'shirts',       610::numeric,  720::numeric, array['M','L','XL'],     array['أحمر','رمادي'], 'assets/img/products/p13.webp', 'قميص بلايد بقماش دافئ.'),
   ('trendz',      'تيشيرت أسود مطبوع',     'shirts',       290::numeric, null::numeric, array['M','L','XL'],     array['أسود'],         'assets/img/products/p12.webp', 'تيشيرت قطن 100% بطبعة أمامية.'),
-  ('elsafa',      'بلوزة فروك أزرق',       'tops',         450::numeric,  550::numeric, array['S','M','L'],      array['أزرق','أبيض'],  'assets/img/products/p06.webp', 'بلوزة فروك بأكمام قصيرة، قماش مطرز.'),
+  ('elsafa',      'بلوزة فروك أزرق',       'tshirts',         450::numeric,  550::numeric, array['S','M','L'],      array['أزرق','أبيض'],  'assets/img/products/p06.webp', 'بلوزة فروك بأكمام قصيرة، قماش مطرز.'),
   ('elsafa',      'فستان ترتان',           'dresses',      720::numeric, null::numeric, array['S','M','L'],      array['أحمر','أخضر'],  'assets/img/products/p10.webp', 'فستان ترتان بقصة واسعة من تحت.'),
   ('kids-stand',  'فستان بناتي صيفي',      'kids',         390::numeric,  470::numeric, array['2-3 سنين','4-5 سنين','6-7 سنين'], array['وردي','أبيض'], 'assets/img/products/p07.webp', 'فستان قطن بناتي بأكمام كتف.'),
   ('khatwa',      'كعب كلاسيك',            'shoes',        690::numeric,  850::numeric, array['36','37','38','39'], array['أسود','بيج'], 'assets/img/products/p17.webp', 'كعب متوسط الارتفاع مناسب للمناسبات.'),

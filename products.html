@@ -3,35 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>كل المنتجات — ستاند</title>
-<meta name="theme-color" content="#FBF8F4">
-<link rel="icon" href="assets/img/favicon.svg">
+<title>المنتجات — Stand</title>
+<meta name="description" content="كل منتجات ستاندات ستاند مع فلاتر بالقسم والسعر والمقاس والمنطقة.">
+<meta name="theme-color" content="#02439D">
+<link rel="icon" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/app.css">
 <script src="assets/js/config.js"></script>
 <script src="assets/vendor/supabase.js" defer></script>
 </head>
 <body>
 <main class="wrap section">
-  <div class="section-head">
+  <div class="section-head" style="margin-bottom:10px">
     <div>
+      <div class="kicker">All products</div>
       <h1 style="font-size:clamp(24px,4vw,34px)">كل المنتجات</h1>
-      <p class="muted small" id="count"></p>
     </div>
-    <select class="select" id="sort" style="width:auto">
-      <option value="new">الأحدث</option>
-      <option value="price_asc">الأرخص أولًا</option>
-      <option value="price_desc">الأغلى أولًا</option>
-    </select>
+    <div class="search-wrap" style="max-width:320px;width:100%">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="search-field" id="q" placeholder="دور على منتج…" autocomplete="off">
+    </div>
   </div>
-  <div class="search-wrap mt-2" style="max-width:420px">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input class="search-field" id="q" placeholder="دور على منتج…" autocomplete="off">
+
+  <div class="chips" id="catChips" style="margin:6px 0 18px"></div>
+
+  <div class="catalog">
+    <aside class="filters" id="filters">
+      <div class="row-between" style="margin-bottom:10px">
+        <h4 style="font-size:13px;letter-spacing:.04em">الفلاتر</h4>
+        <button class="icon-btn" id="closeFilters" style="display:none;width:34px;height:34px" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="filter-group">
+        <h4>القسم</h4>
+        <label class="filter-opt"><input type="checkbox" id="fOffers"> عروض وخصومات بس</label>
+      </div>
+      <div class="filter-group">
+        <h4>السعر</h4>
+        <div class="price-inputs">
+          <input class="input" id="fMin" type="number" min="0" placeholder="من" inputmode="numeric">
+          <span class="muted">—</span>
+          <input class="input" id="fMax" type="number" min="0" placeholder="لـ" inputmode="numeric">
+        </div>
+      </div>
+      <div class="filter-group">
+        <h4>المقاس</h4>
+        <div class="size-filter" id="sizeFilter"></div>
+      </div>
+      <div class="filter-group">
+        <h4>المنطقة</h4>
+        <select class="select" id="fArea"></select>
+      </div>
+      <div class="filter-group">
+        <h4>المتجر</h4>
+        <select class="select" id="fStore"></select>
+      </div>
+      <button class="btn btn-block mt-2" id="showBtn">اعرض النتائج</button>
+    </aside>
+
+    <div>
+      <div class="catalog-toolbar">
+        <div class="row" style="gap:10px">
+          <button class="btn btn-outline btn-sm filter-toggle" id="openFilters">الفلاتر</button>
+          <span class="count" id="count"></span>
+        </div>
+        <select class="select" id="sort" style="width:auto;height:38px;font-size:13px">
+          <option value="new">الأحدث</option>
+          <option value="discount">أكبر خصم</option>
+          <option value="price_asc">الأرخص أولًا</option>
+          <option value="price_desc">الأغلى أولًا</option>
+        </select>
+      </div>
+      <div class="active-filters" id="activeFilters"></div>
+      <div class="product-grid" id="grid"></div>
+    </div>
   </div>
-  <div class="chips mt-2" id="catChips"></div>
-  <div class="product-grid mt-2" id="grid"></div>
 </main>
 <script type="module" src="assets/js/pages/products.js"></script>
 </body>

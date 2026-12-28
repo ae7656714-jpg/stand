@@ -8,6 +8,11 @@ const url = (CFG.supabaseUrl || "").trim();
 const key = (CFG.supabaseAnonKey || "").trim();
 const wantDemo = CFG.demoMode === "demo" || !url || !key;
 
+export const disc = (p) =>
+  p.compare_at_price && Number(p.compare_at_price) > Number(p.price)
+    ? Math.round((1 - Number(p.price) / Number(p.compare_at_price)) * 100)
+    : 0;
+
 /* ---------------------------------------------------------------- Supabase */
 class SupabaseDB {
   constructor(url, key) {
@@ -17,17 +22,33 @@ class SupabaseDB {
     });
   }
 
-  _client() { return this.sb; }
-
   async categories() {
     const { data, error } = await this.sb.from("categories").select("*").order("sort_order");
     if (error) throw error;
     return data || [];
   }
 
-  async stores({ q = "", includeInactive = false } = {}) {
+  async areas({ includeComingSoon = true } = {}) {
+    let q = this.sb.from("areas").select("*").order("sort_order");
+    if (!includeComingSoon) q = q.eq("status", "active");
+    const { data, error } = await q;
+    if (error) throw error;
+    const { data: stores } = await this.sb.from("stores").select("area_slug").eq("is_active", true);
+    const counts = {};
+    (stores || []).forEach((s) => { counts[s.area_slug] = (counts[s.area_slug] || 0) + 1; });
+    return (data || []).map((a) => ({ ...a, store_count: counts[a.slug] || 0 }));
+  }
+
+  async areaBySlug(slug) {
+    const { data, error } = await this.sb.from("areas").select("*").eq("slug", slug).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async stores({ q = "", includeInactive = false, areaSlug = "" } = {}) {
     let query = this.sb.from("stores").select("*").order("sort_order").order("created_at");
     if (!includeInactive) query = query.eq("is_active", true);
+    if (areaSlug) query = query.eq("area_slug", areaSlug);
     const { data, error } = await query;
     if (error) throw error;
     const { data: prods } = await this.sb.from("products").select("id, store_id").eq("is_active", true);
@@ -35,7 +56,7 @@ class SupabaseDB {
     (prods || []).forEach((p) => { counts[p.store_id] = (counts[p.store_id] || 0) + 1; });
     const term = q.trim().toLowerCase();
     return (data || [])
-      .filter((s) => !term || `${s.name} ${s.city || ""} ${s.area || ""}`.toLowerCase().includes(term))
+      .filter((s) => !term || `${s.name} ${s.name_en || ""} ${s.city || ""} ${s.area || ""}`.toLowerCase().includes(term))
       .map((s) => ({ ...s, product_count: counts[s.id] || 0 }));
   }
 
@@ -45,19 +66,40 @@ class SupabaseDB {
     return data;
   }
 
-  async products({ storeId, q = "", category = "", sort = "new", limit = 0, includeInactive = false } = {}) {
-    let query = this.sb.from("products").select("*, stores(name, slug)");
+  async products(opts = {}) {
+    const { storeId, q = "", category = "", sort = "new", limit = 0, includeInactive = false,
+      minPrice = null, maxPrice = null, size = "", areaSlug = "", offersOnly = false } = opts;
+    let query = this.sb.from("products").select("*, stores(name, name_en, slug, area_slug)");
     if (!includeInactive) query = query.eq("is_active", true);
     if (storeId) query = query.eq("store_id", storeId);
     if (category) query = query.eq("category_slug", category);
     if (q.trim()) query = query.ilike("title", `%${q.trim()}%`);
+    if (minPrice != null) query = query.gte("price", minPrice);
+    if (maxPrice != null) query = query.lte("price", maxPrice);
+    if (size) query = query.contains("sizes", [size]);
+    if (areaSlug) {
+      const { data: st } = await this.sb.from("stores").select("id").eq("area_slug", areaSlug);
+      const ids = (st || []).map((s) => s.id);
+      if (!ids.length) return [];
+      query = query.in("store_id", ids);
+    }
+    if (offersOnly) query = query.not("compare_at_price", "is", null).gt("compare_at_price", 0);
     if (sort === "price_asc") query = query.order("price", { ascending: true });
     else if (sort === "price_desc") query = query.order("price", { ascending: false });
     else query = query.order("created_at", { ascending: false });
     if (limit) query = query.limit(limit);
     const { data, error } = await query;
     if (error) throw error;
-    return (data || []).map((p) => ({ ...p, store_name: p.stores?.name, store_slug: p.stores?.slug }));
+    let list = (data || []).map((p) => ({
+      ...p,
+      store_name: p.stores?.name,
+      store_name_en: p.stores?.name_en,
+      store_slug: p.stores?.slug,
+      area_slug: p.stores?.area_slug
+    }));
+    if (offersOnly) list = list.filter((p) => Number(p.compare_at_price) > Number(p.price));
+    if (sort === "discount") list.sort((a, b) => disc(b) - disc(a));
+    return list;
   }
 
   async productById(id) {
@@ -87,7 +129,6 @@ class SupabaseDB {
     return data || null;
   }
 
-  /* --- إدارة --- */
   async listOrders({ status = "", q = "" } = {}) {
     let query = this.sb.from("orders").select("*, order_items(*), stores(name)").order("created_at", { ascending: false });
     if (status) query = query.eq("status", status);
@@ -106,9 +147,12 @@ class SupabaseDB {
 
   async saveStore(data) {
     const payload = {
-      name: data.name, slug: data.slug, city: data.city || null, area: data.area || null,
-      description: data.description || null, phone: data.phone || null, whatsapp: data.whatsapp || data.phone || null,
-      logo_url: data.logo_url || null, cover_url: data.cover_url || null, is_active: data.is_active !== false
+      name: data.name, name_en: data.name_en || null, slug: data.slug,
+      city: data.city || null, area: data.area || null, area_slug: data.area_slug || null,
+      description: data.description || null, phone: data.phone || null,
+      whatsapp: data.whatsapp || data.phone || null,
+      logo_url: data.logo_url || null, cover_url: data.cover_url || null,
+      is_active: data.is_active !== false
     };
     if (data.id) {
       const { error } = await this.sb.from("stores").update(payload).eq("id", data.id);
@@ -121,6 +165,26 @@ class SupabaseDB {
 
   async deleteStore(id) {
     const { error } = await this.sb.from("stores").delete().eq("id", id);
+    if (error) throw error;
+  }
+
+  async saveArea(data) {
+    const payload = {
+      slug: data.slug, name_ar: data.name_ar, name_en: data.name_en || null,
+      city: data.city || null, image_url: data.image_url || null,
+      status: data.status || "active", sort_order: Number(data.sort_order || 0)
+    };
+    if (data.id) {
+      const { error } = await this.sb.from("areas").update(payload).eq("id", data.id);
+      if (error) throw error;
+    } else {
+      const { error } = await this.sb.from("areas").insert(payload);
+      if (error) throw error;
+    }
+  }
+
+  async deleteArea(id) {
+    const { error } = await this.sb.from("areas").delete().eq("id", id);
     if (error) throw error;
   }
 
@@ -148,15 +212,17 @@ class SupabaseDB {
   }
 
   async stats() {
-    const [stores, products, orders] = await Promise.all([
+    const [stores, products, orders, areas] = await Promise.all([
       this.sb.from("stores").select("id", { count: "exact", head: true }),
       this.sb.from("products").select("id", { count: "exact", head: true }),
-      this.sb.from("orders").select("status, total")
+      this.sb.from("orders").select("status, total"),
+      this.sb.from("areas").select("id", { count: "exact", head: true })
     ]);
     const rows = orders.data || [];
     return {
       stores: stores.count || 0,
       products: products.count || 0,
+      areas: areas.count || 0,
       orders: rows.length,
       newOrders: rows.filter((o) => o.status === "new").length,
       revenue: rows.filter((o) => o.status === "delivered").reduce((s, o) => s + Number(o.total || 0), 0),
@@ -173,7 +239,6 @@ class SupabaseDB {
     return data.publicUrl;
   }
 
-  /* --- الدخول --- */
   async signIn(email, password) {
     const { data, error } = await this.sb.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw new Error(error.message === "Invalid login credentials" ? "الإيميل أو الباسورد غلط" : error.message);

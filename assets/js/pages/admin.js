@@ -70,6 +70,7 @@ function renderShell() {
     <aside class="admin-side" id="side">
       <button class="admin-nav-item" data-tab="overview">${icons.home} نظرة عامة</button>
       <button class="admin-nav-item" data-tab="stores">${icons.store} المتاجر</button>
+      <button class="admin-nav-item" data-tab="areas">${icons.pin} المناطق</button>
       <button class="admin-nav-item" data-tab="products">${icons.tag} المنتجات</button>
       <button class="admin-nav-item" data-tab="orders">${icons.box} الطلبات <span class="count" id="newCount"></span></button>
     </aside>
@@ -93,6 +94,7 @@ async function setTab(tab) {
   try {
     if (tab === "overview") await renderOverview();
     if (tab === "stores") await renderStores();
+    if (tab === "areas") await renderAreas();
     if (tab === "products") await renderProducts();
     if (tab === "orders") await renderOrders();
   } catch (err) {
@@ -119,6 +121,7 @@ async function renderOverview() {
     <div class="stats-grid">
       <div class="card stat"><span class="label">المتاجر</span><span class="value">${s.stores}</span><span class="sub">ستاند مسجل</span></div>
       <div class="card stat"><span class="label">المنتجات</span><span class="value">${s.products}</span><span class="sub">منتج معروض</span></div>
+      <div class="card stat"><span class="label">المناطق</span><span class="value">${s.areas || 0}</span><span class="sub">منطقة نشطة</span></div>
       <div class="card stat"><span class="label">الطلبات</span><span class="value">${s.orders}</span><span class="sub">${s.newOrders} طلب جديد</span></div>
       <div class="card stat"><span class="label">إيراد مُسلَّم</span><span class="value" style="font-size:20px">${money(s.revenue)}</span><span class="sub">قيد التنفيذ: ${money(s.pendingValue)}</span></div>
     </div>
@@ -147,6 +150,7 @@ async function renderOverview() {
       <div class="panel-body row" style="flex-wrap:wrap;gap:8px">
         <button class="btn btn-sm" data-add-store>${icons.plus} متجر جديد</button>
         <button class="btn btn-sm btn-outline" data-add-product>${icons.plus} منتج جديد</button>
+        <button class="btn btn-sm btn-outline" data-add-area>${icons.plus} منطقة جديدة</button>
         <a class="btn btn-sm btn-outline" href="track.html" target="_blank">صفحة تتبع الطلب</a>
         ${MODE === "demo" ? `<button class="btn btn-sm btn-danger" id="resetDemo">إعادة تعيين البيانات التجريبية</button>` : ""}
       </div>
@@ -156,6 +160,7 @@ async function renderOverview() {
   $$("#main [data-go]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.go)));
   $$("#main [data-add-store]").forEach((b) => b.addEventListener("click", () => openStoreForm()));
   $$("#main [data-add-product]").forEach((b) => b.addEventListener("click", () => openProductForm()));
+  $$("#main [data-add-area]").forEach((b) => b.addEventListener("click", () => openAreaForm()));
   const rd = $("#resetDemo");
   if (rd) rd.addEventListener("click", () => { if (confirm("هترجع البيانات التجريبية لحالتها الأصلية. تكمل؟")) db.reset(); });
 }
@@ -163,6 +168,7 @@ async function renderOverview() {
 /* ----------------------------------------------------------------- المتاجر */
 async function renderStores() {
   state.stores = await db.stores({ includeInactive: true });
+  state.areas = await db.areas();
   const counts = {};
   state.products = await db.products({ includeInactive: true });
   state.products.forEach((p) => { counts[p.store_id] = (counts[p.store_id] || 0) + 1; });
@@ -211,7 +217,7 @@ async function renderStores() {
 }
 
 function openStoreForm(store) {
-  const s = store || { name: "", slug: "", city: "", area: "", phone: "", whatsapp: "", description: "", cover_url: "", logo_url: "", is_active: true };
+  const s = store || { name: "", name_en: "", slug: "", city: "", area: "", area_slug: (state.areas && state.areas[0] && state.areas[0].slug) || "", phone: "", whatsapp: "", description: "", cover_url: "", logo_url: "", is_active: true };
   const isNew = !store;
   const { close } = openModal({
     title: isNew ? "متجر جديد" : "تعديل المتجر",
@@ -219,7 +225,11 @@ function openStoreForm(store) {
       <div class="form-grid">
         <div class="field"><label>اسم المتجر *</label><input class="input" id="f_name" value="${esc(s.name)}" placeholder="مثال: ستاند نور"></div>
         <div class="form-grid two">
-          <div class="field"><label>الرابط (slug)</label><input class="input" id="f_slug" value="${esc(s.slug)}" dir="ltr" style="text-align:left" placeholder="nour"><div class="field-hint">هيظهر في لينك المتجر: store.html?slug=…</div></div>
+          <div class="field"><label>الاسم بالإنجليزي (لدليل A-Z)</label><input class="input" id="f_name_en" value="${esc(s.name_en || "")}" dir="ltr" style="text-align:left" placeholder="NOUR STAND"></div>
+          <div class="field"><label>الرابط (slug)</label><input class="input" id="f_slug" value="${esc(s.slug)}" dir="ltr" style="text-align:left" placeholder="nour"><div class="field-hint">store.html?slug=…</div></div>
+        </div>
+        <div class="form-grid two">
+          <div class="field"><label>المنطقة</label><select class="select" id="f_area_slug">${(state.areas || []).map((a) => `<option value="${esc(a.slug)}" ${a.slug === s.area_slug ? "selected" : ""}>${esc(a.name_ar)} — ${esc(a.city || "")}</option>`).join("")}</select></div>
           <div class="field"><label>المحافظة</label><input class="input" id="f_city" value="${esc(s.city || "")}" placeholder="القاهرة"></div>
         </div>
         <div class="form-grid two">
@@ -262,7 +272,8 @@ function openStoreForm(store) {
     if (!name) { toast("اكتب اسم المتجر", "err"); return; }
     const data = {
       id: s.id, name, slug: (slug.value.trim() || slugify(name)),
-      city: $("#f_city").value.trim(), area: $("#f_area").value.trim(),
+      name_en: $("#f_name_en").value.trim(), city: $("#f_city").value.trim(), area: $("#f_area").value.trim(),
+      area_slug: $("#f_area_slug") ? $("#f_area_slug").value : s.area_slug,
       phone: $("#f_phone").value.trim(), whatsapp: $("#f_phone").value.trim(),
       description: $("#f_desc").value.trim(), cover_url: $("#f_cover").value.trim(),
       logo_url: $("#f_logo").value.trim(), is_active: $("#f_active").checked
@@ -345,6 +356,7 @@ async function renderProducts() {
   $("#storeFilter").addEventListener("change", draw);
   $("#pSearch").addEventListener("input", draw);
   $$("#main [data-add-product]").forEach((b) => b.addEventListener("click", () => openProductForm()));
+  $$("#main [data-add-area]").forEach((b) => b.addEventListener("click", () => openAreaForm()));
   draw();
 }
 
@@ -458,6 +470,96 @@ function openProductForm(product) {
       close();
       setTab("products");
     } catch (err) { toast("مشكلة: " + err.message, "err"); }
+  });
+}
+
+
+/* ----------------------------------------------------------------- المناطق */
+async function renderAreas() {
+  const [areas, stores] = await Promise.all([db.areas(), db.stores({ includeInactive: true })]);
+  state.areas = areas;
+  const counts = {};
+  stores.forEach((s) => { counts[s.area_slug] = (counts[s.area_slug] || 0) + 1; });
+
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="panel-head">
+        <h2>المناطق (${areas.length})</h2>
+        <div class="panel-tools"><button class="btn btn-sm" data-add-area>${icons.plus} منطقة جديدة</button></div>
+      </div>
+      ${areas.length ? `<div class="table-wrap"><table class="table">
+        <thead><tr><th>المنطقة</th><th>المحافظة</th><th>الستاندات</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>${areas.map((a) => `<tr>
+          <td><div class="cell-main"><img src="${esc(a.image_url || "")}" alt="">
+            <div class="t"><div class="n">${esc(a.name_ar)}</div><div class="s" dir="ltr">${esc(a.name_en || a.slug)}</div></div></div></td>
+          <td class="small">${esc(a.city || "")}</td>
+          <td class="small">${counts[a.slug] || 0}</td>
+          <td>${a.status === "active" ? `<span class="badge badge-delivered">متاحة</span>` : `<span class="badge">قريبًا</span>`}</td>
+          <td><div class="row-actions">
+            <button class="icon-btn" style="width:34px;height:34px" title="تعديل" data-edit-area="${esc(a.id)}">${icons.edit}</button>
+            <button class="icon-btn" style="width:34px;height:34px;color:var(--red)" title="حذف" data-del-area="${esc(a.id)}">${icons.trash}</button>
+          </div></td>
+        </tr>`).join("")}</tbody></table></div>` : emptyState("لسه مفيش مناطق", "أضف منطقة زي مدينة نصر أو المعادي")}
+    </div>`;
+
+  $$("#main [data-add-area]").forEach((b) => b.addEventListener("click", () => openAreaForm()));
+  $$("#main [data-edit-area]").forEach((b) => b.addEventListener("click", () => openAreaForm(areas.find((a) => a.id === b.dataset.editArea))));
+  $$("#main [data-del-area]").forEach((b) => b.addEventListener("click", async () => {
+    const a = areas.find((x) => x.id === b.dataset.delArea);
+    if (!confirm(`هتحذف منطقة «${a.name_ar}». المتاجر مش هتتحذف. تكمل؟`)) return;
+    await db.deleteArea(a.id);
+    toast("المنطقة اتحذفت", "ok");
+    renderAreas();
+  }));
+}
+
+function openAreaForm(area) {
+  const a = area || { name_ar: "", name_en: "", slug: "", city: "", image_url: "", status: "active", sort_order: (state.areas || []).length + 1 };
+  const isNew = !area;
+  const { close } = openModal({
+    title: isNew ? "منطقة جديدة" : "تعديل المنطقة",
+    body: `
+      <div class="form-grid">
+        <div class="form-grid two">
+          <div class="field"><label>اسم المنطقة *</label><input class="input" id="a_name" value="${esc(a.name_ar)}" placeholder="مدينة نصر"></div>
+          <div class="field"><label>الاسم بالإنجليزي</label><input class="input" id="a_name_en" value="${esc(a.name_en || "")}" dir="ltr" style="text-align:left" placeholder="Nasr City"></div>
+        </div>
+        <div class="form-grid two">
+          <div class="field"><label>الرابط (slug)</label><input class="input" id="a_slug" value="${esc(a.slug)}" dir="ltr" style="text-align:left" placeholder="nasr-city"></div>
+          <div class="field"><label>المحافظة</label><input class="input" id="a_city" value="${esc(a.city || "")}" placeholder="القاهرة"></div>
+        </div>
+        <div class="field"><label>صورة المنطقة</label><input class="input" id="a_img" value="${esc(a.image_url || "")}" dir="ltr" style="text-align:left" placeholder="لينك صورة">
+          <input type="file" accept="image/*" id="a_file" hidden>
+          <button type="button" class="btn btn-outline btn-sm" id="a_pick" style="justify-self:start">${icons.image} ارفع صورة</button>
+        </div>
+        <div class="form-grid two">
+          <div class="field"><label>الحالة</label><select class="select" id="a_status">
+            <option value="active" ${a.status === "active" ? "selected" : ""}>متاحة</option>
+            <option value="coming_soon" ${a.status === "coming_soon" ? "selected" : ""}>قريبًا</option>
+          </select></div>
+          <div class="field"><label>الترتيب</label><input class="input" id="a_sort" type="number" value="${esc(a.sort_order || 0)}"></div>
+        </div>
+      </div>`,
+    footer: `<button class="btn btn-outline" data-cancel>إلغاء</button><button class="btn" id="saveArea">حفظ</button>`
+  });
+  $("#a_pick").addEventListener("click", () => $("#a_file").click());
+  $("#a_file").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { $("#a_img").value = await db.uploadImage(f); toast("الصورة اترفعت", "ok"); }
+    catch (err) { toast("فشل رفع الصورة: " + err.message, "err"); }
+  });
+  $("[data-cancel]").addEventListener("click", close);
+  $("#saveArea").addEventListener("click", async () => {
+    const name = $("#a_name").value.trim();
+    if (!name) { toast("اكتب اسم المنطقة", "err"); return; }
+    const data = {
+      id: a.id, name_ar: name, name_en: $("#a_name_en").value.trim(),
+      slug: $("#a_slug").value.trim() || slugify($("#a_name_en").value || name),
+      city: $("#a_city").value.trim(), image_url: $("#a_img").value.trim(),
+      status: $("#a_status").value, sort_order: Number($("#a_sort").value || 0)
+    };
+    try { await db.saveArea(data); toast("المنطقة اتحفظت", "ok"); close(); setTab("areas"); }
+    catch (err) { toast("مشكلة: " + err.message, "err"); }
   });
 }
 

@@ -9,7 +9,7 @@ function render() {
   const groups = cart.groups();
   if (!groups.length) {
     body.innerHTML = `<div class="card">${emptyState("السلة فاضية", "لسه مضفتش حاجة — اتفرج على المتاجر واختار اللي يعجبك")}
-      <div class="center" style="padding-bottom:24px"><a class="btn" href="stores.html">اتفرج على المتاجر</a></div></div>`;
+      <div class="center" style="padding-bottom:24px"><a class="btn" href="stands.html">اتفرج على المتاجر</a></div></div>`;
     return;
   }
   const subtotal = cart.subtotal();
@@ -22,7 +22,7 @@ function render() {
       ${groups.map((g) => `
         <div class="card">
           <div class="panel-head" style="padding:12px 14px">
-            <a class="cart-store-head" href="stores.html">${icons.store}<span>${esc(g.store_name || "متجر")}</span></a>
+            <a class="cart-store-head" href="stands.html">${icons.store}<span>${esc(g.store_name || "متجر")}</span></a>
           </div>
           <div class="stack" style="gap:0">
             ${g.items.map((i) => `
@@ -42,7 +42,7 @@ function render() {
               </div>`).join("")}
           </div>
         </div>`).join("")}
-      <a class="btn btn-ghost" href="stores.html" style="align-self:flex-start">${icons.arrow} كمل تسوق</a>
+      <a class="btn btn-ghost" href="stands.html" style="align-self:flex-start">${icons.arrow} كمل تسوق</a>
     </div>
 
     <div class="card card-pad summary">
