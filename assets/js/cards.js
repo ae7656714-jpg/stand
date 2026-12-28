@@ -56,7 +56,7 @@ export function areaCard(a) {
     ${soon ? `<span class="soon">${T("قريبًا", "Coming soon")}</span>` : ""}
     <div class="body">
       <b>${esc(!isAr && a.name_en ? a.name_en : a.name_ar)}</b>
-      <span>${soon ? T("بنضيف ستاندات قريب", "Stands coming soon") : `${a.store_count || 0} ${T("ستاند", "stands")} · ${T("استكشف", "Explore")}`} ${icons.arrow}</span>
+      <span>${soon ? T("بنضيف ستاندات قريب", "Stands coming soon") : `${a.store_count || 0} ${isAr ? T("شريك", "شريك") : ((a.store_count || 0) === 1 ? "stand" : "stands")} · ${T("استكشف", "Explore")}`} ${icons.arrow}</span>
     </div>
   </a>`;
 }
