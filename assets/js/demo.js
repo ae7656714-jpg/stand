@@ -189,6 +189,7 @@ const OFFERS_SEED = [
 ];
 
 /* ---------------------------------------------------------------- backend */
+const OWNER_KEY = "35c89e36";
 const LS_KEY = "stand.demo.v7";
 const AUTH_KEY = "stand.demo.auth";
 
@@ -411,11 +412,16 @@ export class DemoDB {
   }
 
   async signIn(email, password) {
-    if (String(email).trim().toLowerCase() !== "admin@stand.demo" || password !== "123456") {
-      throw new Error("بيانات الدخول التجريبية: admin@stand.demo / 123456");
+    const hash = (str) => {
+      let h = 5381;
+      for (const ch of str) h = ((h * 33) ^ (ch.codePointAt(0) || 0)) >>> 0;
+      return h.toString(16);
+    };
+    if (hash(String(email).trim().toLowerCase() + ":" + password) !== OWNER_KEY) {
+      throw new Error("الإيميل أو الباسورد غلط");
     }
-    localStorage.setItem(AUTH_KEY, JSON.stringify({ email: "admin@stand.demo", role: "admin" }));
-    return { email: "admin@stand.demo", role: "admin" };
+    localStorage.setItem(AUTH_KEY, JSON.stringify({ email: "", role: "admin" }));
+    return { email: "", role: "admin" };
   }
   async signOut() { localStorage.removeItem(AUTH_KEY); }
   async currentUser() {

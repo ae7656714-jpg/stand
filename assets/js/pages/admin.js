@@ -29,7 +29,6 @@ function renderLogin() {
         <button class="btn btn-block btn-lg" type="submit" id="loginBtn">${T("دخول", "Sign in")}</button>
         <div id="loginMsg"></div>
       </form>
-      ${MODE !== "live" ? `<p class="small muted center">${T("بيانات الدخول الحالية:", "Current sign-in:")} <b dir="ltr">admin@stand.demo</b> / <b dir="ltr">123456</b></p>` : ""}
       <a class="small muted center" href="index.html">${T("رجوع للموقع", "Back to site")}</a>
     </div>
   </div>`;
@@ -62,7 +61,7 @@ function renderShell() {
   <div class="row-between" style="margin-bottom:16px;flex-wrap:wrap;gap:10px">
     <div>
       <h1 style="font-size:22px">${T("لوحة التحكم", "Dashboard")}</h1>
-      <div class="small muted" dir="ltr" style="text-align:start">${esc(state.user.email || "")}</div>
+      <div class="small muted" style="text-align:start">${state.user.email ? esc(state.user.email) : T("مدير الموقع", "Site owner")}</div>
       ${MODE !== "live" ? `<div class="tiny" style="color:var(--blue);margin-top:2px">${T("مفيش داتابيز متوصلة — الطلبات بتوصل على واتساب لحد ما تتوصل", "No database connected — orders arrive on WhatsApp until it is")}</div>` : ""}
     </div>
     <div class="row">
