@@ -543,8 +543,6 @@ body.has-bottom-nav { padding-bottom: 70px; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.12); padding: 14px 0; font-size: 12px; color: rgba(255,255,255,.55); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
 /* --------------------------------------------------------------- demo bar */
-.demo-bar { background: var(--blue); color: #fff; font-size: 12px; padding: 7px 0; text-align: center; font-weight: 600; }
-.demo-bar b { font-weight: 800; }
 
 /* --------------------------------------------------------------- skeleton */
 .skel { background: linear-gradient(90deg, var(--mist) 25%, #F8F8F6 37%, var(--mist) 63%); background-size: 400% 100%; animation: shimmer 1.3s infinite; border-radius: 6px; }
@@ -581,7 +579,7 @@ body.has-bottom-nav { padding-bottom: 70px; }
 .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line); }
 .tabs button { background: none; border: 0; padding: 10px 0; font-size: 14px; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; }
 .tabs button.active { color: var(--blue); border-color: var(--blue); }
-@media print { .site-header, .bottom-nav, .site-footer, .demo-bar { display: none; } }
+@media print { .site-header, .bottom-nav, .site-footer { display: none; } }
 
 /* mobile filter sheet */
 @media (max-width: 979px) {

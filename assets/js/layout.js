@@ -88,13 +88,6 @@ export function mountLayout(active = "") {
   document.body.appendChild(footer);
   document.body.classList.add("has-bottom-nav");
 
-  if (MODE === "demo") {
-    const bar = document.createElement("div");
-    bar.className = "demo-bar";
-    bar.innerHTML = T("نسخة تجريبية — البيانات في المتصفح. لربط الداتابيز شوف <b>SETUP.md</b>.", "Demo mode — data lives in your browser. See <b>SETUP.md</b> to connect the database.");
-    document.body.prepend(bar);
-  }
-
   bindLangSwitch(header);
   header.querySelectorAll(".nav-item").forEach((it) => {
     it.querySelector("a").addEventListener("click", (e) => {

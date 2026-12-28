@@ -63,6 +63,7 @@ function renderShell() {
     <div>
       <h1 style="font-size:22px">${T("لوحة التحكم", "Dashboard")}</h1>
       <div class="small muted" dir="ltr" style="text-align:start">${esc(state.user.email || "")}</div>
+      ${MODE === "demo" ? `<div class="tiny" style="color:var(--blue);margin-top:2px">${T("وضع تجريبي — البيانات محفوظة في المتصفح لحد ما تربط سوبابيز", "Demo data — stored in this browser until Supabase is connected")}</div>` : ""}
     </div>
     <div class="row">
       <a class="btn btn-outline btn-sm" href="index.html" target="_blank">${T("فتح الموقع", "Open site")}</a>
