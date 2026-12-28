@@ -61,7 +61,7 @@ function renderShell() {
   <div class="row-between" style="margin-bottom:16px;flex-wrap:wrap;gap:10px">
     <div>
       <h1 style="font-size:22px">${T("لوحة التحكم", "Dashboard")}</h1>
-      <div class="small muted" style="text-align:start">${state.user.email ? esc(state.user.email) : T("مدير الموقع", "Site owner")}</div>
+      <div class="small muted" style="text-align:start">${MODE === "live" && state.user.email ? esc(state.user.email) : T("مدير الموقع", "Site owner")}</div>
       ${MODE !== "live" ? `<div class="tiny" style="color:var(--blue);margin-top:2px">${T("مفيش داتابيز متوصلة — الطلبات بتوصل على واتساب لحد ما تتوصل", "No database connected — orders arrive on WhatsApp until it is")}</div>` : ""}
     </div>
     <div class="row">
