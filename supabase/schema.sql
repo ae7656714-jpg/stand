@@ -401,6 +401,26 @@ create policy order_items_admin_read on public.order_items for select using (
     where o.id = order_id and s.owner_id = auth.uid())
 );
 
+
+-- ============================================================================
+-- 8.5) حدود مفتاح anon (المفتاح العام اللي بيوصل في الموقع)
+--   مسموح لـ anon: قراءة الشركاء/المنتجات/المناطق/الأقسام/العروض الظاهرة بس،
+--                  وإنشاء طلب من خلال create_order فقط، وتتبع طلب برقمه وموبايله.
+--   ممنوع تمامًا: أي insert/update/delete مباشر على الجداول، أو قراءة طلبات
+--                 أو بيانات عملاء تانيين (مفيش policy للقراءة العامة على orders).
+-- ============================================================================
+revoke all on table public.categories, public.areas, public.stores, public.products,
+  public.offers, public.orders, public.order_items, public.profiles from anon;
+grant select on table public.categories, public.areas, public.stores, public.products, public.offers to anon;
+grant execute on function public.create_order(uuid, jsonb, jsonb, text) to anon;
+grant execute on function public.get_order(text, text) to anon;
+
+-- نفس الحدود لحسابات الشركاء (authenticated) على مستوى الجداول:
+-- القراءة زي anon، والكتابة بتمر على الـ policies اللي فوق (أدمن أو صاحب الشريك بس)
+revoke all on table public.orders, public.order_items from authenticated;
+grant select on table public.orders, public.order_items to authenticated;
+grant update on table public.orders to authenticated;
+
 -- ============================================================================
 -- 9) تخزين صور المنتجات
 -- ============================================================================

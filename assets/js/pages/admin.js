@@ -62,7 +62,7 @@ function renderShell() {
     <div>
       <h1 style="font-size:22px">${T("لوحة التحكم", "Dashboard")}</h1>
       <div class="small muted" style="text-align:start">${MODE === "live" && state.user.email ? esc(state.user.email) : T("مدير الموقع", "Site owner")}</div>
-      ${MODE !== "live" ? `<div class="tiny" style="color:var(--blue);margin-top:2px">${T("مفيش داتابيز متوصلة — الطلبات بتوصل على واتساب لحد ما تتوصل", "No database connected — orders arrive on WhatsApp until it is")}</div>` : ""}
+      ${MODE === "error" ? `<div class="tiny" style="color:var(--red);margin-top:2px">${T("تعذر الاتصال بالداتابيز — راجع إعدادات الاتصال في config.js", "Database connection failed — check the settings in config.js")}</div>` : MODE !== "live" ? `<div class="tiny" style="color:var(--blue);margin-top:2px">${T("مفيش داتابيز متوصلة — الطلبات بتوصل على واتساب لحد ما تتوصل", "No database connected — orders arrive on WhatsApp until it is")}</div>` : ""}
     </div>
     <div class="row">
       <a class="btn btn-outline btn-sm" href="index.html" target="_blank">${T("فتح الموقع", "Open site")}</a>

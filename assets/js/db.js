@@ -6,7 +6,13 @@ import { DemoDB, CATEGORIES, AUDIENCES } from "./demo.js";
 
 const url = (CFG.supabaseUrl || "").trim();
 const key = (CFG.supabaseAnonKey || "").trim();
-const wantDemo = CFG.demoMode === "demo" || !url || !key;
+const wantedMode = String(CFG.mode || "whatsapp").toLowerCase();
+const hasCreds = !!(url && key);
+const libReady = typeof window !== "undefined" && !!window.supabase;
+
+/* الوضع صريح: "live" لازم يتوصّل فعلًا، وإلا بنعلن خطأ بدل ما نشتغل ديمو في الخفاء */
+const RUN_MODE = wantedMode === "live" ? (hasCreds && libReady ? "live" : "error") : "whatsapp";
+export const MODE_ERROR = !hasCreds ? "missing_credentials" : (!libReady ? "library_unavailable" : "");
 
 export const disc = (p) =>
   p.compare_at_price && Number(p.compare_at_price) > Number(p.price)
@@ -296,9 +302,42 @@ class SupabaseDB {
   }
 }
 
+/* ----------------------------------------------------------------- خطأ */
+class BrokenDB {
+  constructor() { this.mode = "error"; }
+  _fail() { throw new Error("DATABASE_UNAVAILABLE"); }
+  async categories() { this._fail(); }
+  async areas() { this._fail(); }
+  async areaBySlug() { this._fail(); }
+  async stores() { this._fail(); }
+  async storeBySlug() { this._fail(); }
+  async products() { this._fail(); }
+  async productById() { this._fail(); }
+  async featured() { this._fail(); }
+  async offers() { this._fail(); }
+  async stats() { this._fail(); }
+  async listOrders() { this._fail(); }
+  async orderByNumber() { this._fail(); }
+  async createOrder() { this._fail(); }
+  async saveStore() { this._fail(); }
+  async deleteStore() { this._fail(); }
+  async saveProduct() { this._fail(); }
+  async deleteProduct() { this._fail(); }
+  async saveArea() { this._fail(); }
+  async deleteArea() { this._fail(); }
+  async saveOffer() { this._fail(); }
+  async deleteOffer() { this._fail(); }
+  async uploadImage() { this._fail(); }
+  async signIn() { this._fail(); }
+  async signOut() { this._fail(); }
+  async currentUser() { return null; }
+  reset() { /* ممنوع في وضع حقيقي */ }
+}
+
 /* ---------------------------------------------------------------- اختيار */
-export const db = wantDemo ? new DemoDB() : new SupabaseDB(url, key);
-export const MODE = db.mode;
+export const db = RUN_MODE === "live" ? new SupabaseDB(url, key) : (RUN_MODE === "whatsapp" ? new DemoDB() : new BrokenDB());
+export const MODE = RUN_MODE;
+export const DB_ERROR = RUN_MODE === "error" ? MODE_ERROR : "";
 export const CATS = CATEGORIES;
 export { AUDIENCES };
-export const isDemo = MODE === "demo";
+export const isDemo = MODE === "whatsapp";

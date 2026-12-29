@@ -88,6 +88,17 @@ export function mountLayout(active = "") {
   document.body.appendChild(footer);
   document.body.classList.add("has-bottom-nav");
 
+  if (MODE === "error") {
+    const bar = document.createElement("div");
+    bar.className = "demo-bar";
+    bar.style.background = "var(--red)";
+    bar.innerHTML = T(
+      "مش قادرين نوصل بالداتابيز دلوقتي — الطلبات مش هتتسجل. كلمنا على واتساب.",
+      "We can't reach the database right now — orders can't be saved. Please contact us on WhatsApp."
+    ) + ` <a href="https://wa.me/${String(CFG.adminWhatsapp || "").replace(/\D/g, "")}" target="_blank" rel="noopener" style="text-decoration:underline">${T("واتساب", "WhatsApp")}</a>`;
+    document.body.prepend(bar);
+  }
+
   bindLangSwitch(header);
   header.querySelectorAll(".nav-item").forEach((it) => {
     it.querySelector("a").addEventListener("click", (e) => {

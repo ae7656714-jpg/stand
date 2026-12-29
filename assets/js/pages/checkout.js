@@ -15,6 +15,18 @@ const form = $("#checkoutForm");
   sel.innerHTML = `<option value="">${T("اختار", "Select")}</option>` +
     cities.map((c) => `<option value="${isAr ? c.ar : c.en}" data-ar="${c.ar}" data-en="${c.en}">${isAr ? c.ar : c.en}</option>`).join("");
 })();
+if (MODE === "error") {
+  const box = $("#checkoutForm");
+  if (box) {
+    box.outerHTML = `<div class="card card-pad" style="max-width:560px;margin:0 auto;display:grid;gap:10px">
+      <h2 style="font-size:19px">${T("مش قادرين نسجل الطلب دلوقتي", "We can't place the order right now")}</h2>
+      <p class="muted small" style="margin:0">${T("في مشكلة في الاتصال بقاعدة البيانات، والطلب مش هيتسجل لو كملت من هنا. ابعتلنا طلبك على واتساب وهنكمله معاك.", "The database connection is down and the order can't be saved from here. Send us your order on WhatsApp and we'll finish it with you.")}</p>
+      <a class="btn btn-lg btn-block" href="https://wa.me/${String(CFG.adminWhatsapp || "").replace(/\D/g, "")}" target="_blank" rel="noopener">${icons.whatsapp} ${T("ابعت الطلب على واتساب", "Send the order on WhatsApp")}</a>
+      <a class="btn btn-outline btn-block" href="cart.html">${T("رجوع للسلة", "Back to cart")}</a>
+    </div>`;
+  }
+}
+
 const summary = $("#summary");
 
 function renderSummary() {
