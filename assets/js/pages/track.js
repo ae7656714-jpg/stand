@@ -1,7 +1,7 @@
 import { db, MODE } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { T } from "../i18n.js";
-import { money, esc, $, statusBadge, fmtDate, emptyState, icons, itemTitle, orderStore } from "../util.js";
+import { money, esc, $, statusBadge, fmtDate, emptyState, icons, itemTitle, orderStore, errText } from "../util.js";
 
 mountLayout("");
 
@@ -40,6 +40,6 @@ $("#trackForm").addEventListener("submit", async (e) => {
         <div class="row-between bold"><span>${T("الإجمالي", "Total")}</span><span>${money(o.total)}</span></div>
       </div>`;
   } catch (err) {
-    out.innerHTML = `<div class="card card-pad" style="max-width:520px;margin:0 auto">${esc(err.message || T("حصلت مشكلة", "Something went wrong"))}</div>`;
+    out.innerHTML = `<div class="card card-pad" style="max-width:520px;margin:0 auto">${esc(errText(err) || T("حصلت مشكلة", "Something went wrong"))}</div>`;
   }
 });

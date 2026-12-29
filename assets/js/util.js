@@ -173,6 +173,15 @@ export const STATUS_LABEL = {
 };
 
 /* رابط واتساب برسالة مجهزة */
+export const errText = (err) => {
+  const msg = String((err && err.message) || "");
+  if (msg.includes("DATABASE_UNAVAILABLE")) {
+    return T("مش قادرين نحمّل البيانات دلوقتي — جرّب تحديث الصفحة أو كلمنا على واتساب",
+             "We can't load the data right now — refresh the page or contact us on WhatsApp");
+  }
+  return msg;
+};
+
 export function localOrderNumber() {
   const d = new Date();
   const p2 = (n) => String(n).padStart(2, "0");

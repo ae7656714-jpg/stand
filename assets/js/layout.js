@@ -96,7 +96,7 @@ export function mountLayout(active = "") {
       "مش قادرين نوصل بالداتابيز دلوقتي — الطلبات مش هتتسجل. كلمنا على واتساب.",
       "We can't reach the database right now — orders can't be saved. Please contact us on WhatsApp."
     ) + ` <a href="https://wa.me/${String(CFG.adminWhatsapp || "").replace(/\D/g, "")}" target="_blank" rel="noopener" style="text-decoration:underline">${T("واتساب", "WhatsApp")}</a>`;
-    document.body.prepend(bar);
+    header.insertAdjacentElement("afterend", bar);
   }
 
   bindLangSwitch(header);

@@ -1,7 +1,7 @@
 import { db, AUDIENCES } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { productCard, bindQuickAdd } from "../cards.js";
-import { $, $$, esc, emptyState, money, icons, itemsCount } from "../util.js";
+import { $, $$, esc, emptyState, money, icons, itemsCount, errText } from "../util.js";
 import { T, isAr } from "../i18n.js";
 
 mountLayout("products");
@@ -34,7 +34,7 @@ async function render() {
     bindQuickAdd(grid, results);
     activeFilters();
   } catch (err) {
-    grid.innerHTML = emptyState(T("حصلت مشكلة", "Something went wrong"), err.message || "");
+    grid.innerHTML = emptyState(T("حصلت مشكلة", "Something went wrong"), errText(err));
   }
 }
 

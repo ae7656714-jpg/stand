@@ -1,7 +1,7 @@
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { storeCard } from "../cards.js";
-import { $, esc, emptyState } from "../util.js";
+import { $, esc, emptyState, errText } from "../util.js";
 
 mountLayout("stores");
 
@@ -14,7 +14,7 @@ async function render() {
     const stores = await db.stores({ q });
     grid.innerHTML = stores.map(storeCard).join("") || emptyState("مفيش شركاء بالاسم ده", "جرّب كلمة تانية");
   } catch (err) {
-    grid.innerHTML = emptyState("حصلت مشكلة", err.message || "");
+    grid.innerHTML = emptyState("حصلت مشكلة", errText(err));
   }
 }
 

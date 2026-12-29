@@ -3,7 +3,7 @@ import { mountLayout } from "../layout.js";
 import { T, isAr } from "../i18n.js";
 const catName = (c) => (!c ? "" : (isAr ? c.name_ar : (c.name_en || c.name_ar)));
 import { productCard, bindQuickAdd } from "../cards.js";
-import { $, $$, esc, emptyState, param, money, itemsCount } from "../util.js";
+import { $, $$, esc, emptyState, param, money, itemsCount, errText } from "../util.js";
 
 mountLayout("products");
 
@@ -80,7 +80,7 @@ async function render() {
     bindQuickAdd(grid, results);
     activeFilters();
   } catch (err) {
-    grid.innerHTML = emptyState(T("حصلت مشكلة", "Something went wrong"), err.message || "");
+    grid.innerHTML = emptyState(T("حصلت مشكلة", "Something went wrong"), errText(err));
   }
 }
 

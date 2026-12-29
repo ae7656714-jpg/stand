@@ -1,7 +1,7 @@
 import { db, MODE } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { T, isAr } from "../i18n.js";
-import { cart, money, esc, $, toast, icons, CFG, itemTitle, sizeLabel, colorLabel, localOrderNumber } from "../util.js";
+import { cart, money, esc, $, toast, icons, CFG, itemTitle, sizeLabel, colorLabel, localOrderNumber, errText } from "../util.js";
 import { whatsappOrderLink, sendEmailCopy } from "../notify.js";
 
 mountLayout("");
@@ -125,7 +125,7 @@ form.addEventListener("submit", async (e) => {
   } catch (err) {
     if (waTab) waTab.close();
     console.error(err);
-    toast(T("حصلت مشكلة في تسجيل الطلب", "Could not place the order") + ": " + (err.message || ""), "err");
+    toast(T("حصلت مشكلة في تسجيل الطلب", "Could not place the order") + ": " + (errText(err)), "err");
     btn.disabled = false;
     btn.textContent = T("تأكيد الطلب", "Place order");
   }

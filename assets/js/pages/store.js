@@ -2,7 +2,7 @@ import { T, isAr } from "../i18n.js";
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { productCard, bindQuickAdd } from "../cards.js";
-import { $, $$, esc, emptyState, param, icons, cityLabel, itemsCount } from "../util.js";
+import { $, $$, esc, emptyState, param, icons, cityLabel, itemsCount, errText } from "../util.js";
 
 mountLayout("stands");
 
@@ -18,7 +18,7 @@ async function render() {
     grid.innerHTML = list.map(productCard).join("") || emptyState(T("مفيش منتجات في القسم ده", "No products in this category"));
     bindQuickAdd(grid, list);
   } catch (err) {
-    grid.innerHTML = emptyState("حصلت مشكلة", err.message || "");
+    grid.innerHTML = emptyState("حصلت مشكلة", errText(err));
   }
 }
 

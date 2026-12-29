@@ -2,7 +2,7 @@ import { T, isAr } from "../i18n.js";
 import { db } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { productCard, bindQuickAdd, pTitle, pDesc } from "../cards.js";
-import { $, $$, esc, money, cart, toast, param, emptyState, colorHex, icons, sizeLabel, colorLabel } from "../util.js";
+import { $, $$, esc, money, cart, toast, param, emptyState, colorHex, icons, sizeLabel, colorLabel, errText } from "../util.js";
 
 mountLayout("");
 
@@ -109,6 +109,6 @@ function renderPdp(p) {
       bindQuickAdd($("#similar"), related);
     }
   } catch (err) {
-    wrap.innerHTML = emptyState(T("حصلت مشكلة", "Something went wrong"), err.message || "");
+    wrap.innerHTML = emptyState(T("حصلت مشكلة", "Something went wrong"), errText(err));
   }
 })();

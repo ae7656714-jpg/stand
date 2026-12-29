@@ -2,7 +2,7 @@ import { db, AUDIENCES } from "../db.js";
 import { mountLayout } from "../layout.js";
 import { T, isAr } from "../i18n.js";
 import { productCard, storeCard, areaCard, bindQuickAdd } from "../cards.js";
-import { $, $$, esc, emptyState, icons, money } from "../util.js";
+import { $, $$, esc, emptyState, icons, money, errText } from "../util.js";
 
 mountLayout("home");
 
@@ -67,6 +67,6 @@ $("#heroSearch").addEventListener("submit", (e) => {
     $("#standGrid").innerHTML = stores.slice(0, 4).map(storeCard).join("");
   } catch (err) {
     console.error(err);
-    $("#featuredGrid").innerHTML = emptyState(T("حصلت مشكلة في تحميل البيانات", "Could not load data"), err.message || "");
+    $("#featuredGrid").innerHTML = emptyState(T("حصلت مشكلة في تحميل البيانات", "Could not load data"), errText(err));
   }
 })();

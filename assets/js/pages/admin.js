@@ -6,8 +6,7 @@ import { makeLogoTile } from "../logo.js";
 import { T, isAr, initI18n } from "../i18n.js";
 import {
   $, $$, esc, money, toast, icons, statusBadge, STATUS_LABEL,
-  fmtDate, emptyState, CFG, colorHex, cityLabel, itemTitle, colorLabel, sizeLabel
-} from "../util.js";
+  fmtDate, emptyState, CFG, colorHex, cityLabel, itemTitle, colorLabel, sizeLabel, errText } from "../util.js";
 
 const nm = (o) => (!o ? "" : (!isAr && o.name_en ? o.name_en : (o.name_ar || o.name_en || "")));
 const app = $("#app");
@@ -104,7 +103,7 @@ async function setTab(tab) {
     if (tab === "orders") await renderOrders();
   } catch (err) {
     console.error(err);
-    main.innerHTML = `<div class="card">${emptyState("حصلت مشكلة", err.message || "")}</div>`;
+    main.innerHTML = `<div class="card">${emptyState("حصلت مشكلة", errText(err))}</div>`;
   }
   updateNewCount();
 }
