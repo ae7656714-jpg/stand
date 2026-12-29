@@ -38,20 +38,20 @@ const S = (id, name, name_en, slug, area_slug, city, area, desc, cover, logo, ph
 });
 
 const STORES = [
-  S("st-street", "ستريت لاب", "STREET LAB", "street-lab", "nasr-city", "القاهرة", "مدينة نصر",
-    "ستريت وير محلي — قطع محدودة وتصاميم بتتغير كل أسبوع.", "assets/img/products/p12.webp", "assets/img/products/p14.webp", "01127553859", "محمد عادل"),
-  S("st-nour", "ستاند نور", "NOUR STAND", "nour", "nasr-city", "القاهرة", "مدينة نصر",
-    "فساتين وسواريهات ومناسبات — قطع محدودة.", "assets/img/products/p01.webp", "assets/img/products/p05.webp", "01127553859", "نور الهدى سامي"),
-  S("st-trendz", "تريندز رجالي", "TRENDZ", "trendz", "faisal", "الجيزة", "فيصل",
-    "قمصان وتيشيرتات رجالي بأسعار الجملة.", "assets/img/products/p11.webp", "assets/img/products/p13.webp", "01127553859", "أحمد فتحي"),
-  S("st-vintage", "ذا فينتاج", "THE VINTAGE", "the-vintage", "el-qobba", "القاهرة", "القبة",
-    "قطع فينتاج مختارة — كل قطعة واحدة بس.", "assets/img/products/p10.webp", "assets/img/products/p08.webp", "01127553859", "سارة منير"),
-  S("st-safa", "أزياء الصفا", "ELSAFA", "elsafa", "shubra-masr", "القاهرة", "شبرا مصر",
-    "فساتين كاجوال وسواريه بأسعار حلوة.", "assets/img/products/p09.webp", "assets/img/products/p05.webp", "01127553859", "هبة صابر"),
-  S("st-kids", "كيدز ستاند", "KIDS STAND", "kids-stand", "masaken-1000", "القاهرة", "1000 مساكن",
-    "ملابس أطفال من سنة لـ 12 سنة.", "assets/img/products/p06.webp", "assets/img/products/p07.webp", "01127553859", "منى رشاد"),
-  S("st-khatwa", "خطوة ستاند", "KHATWA", "khatwa", "shubra-el-kheima", "القاهرة", "شبرا الخيمة",
-    "أحذية وشنط ونظارات — ماركات محلية ومستوردة.", "assets/img/products/p17.webp", "assets/img/products/p26.webp", "01127553859", "خالد عبد الله")
+  S("st-street", "شريك 1", "PARTNER 1", "partner-1", "nasr-city", "القاهرة", "مدينة نصر",
+    "ملابس رجالي.", "assets/img/products/p12.webp", "assets/img/products/p14.webp", "01127553859", ""),
+  S("st-nour", "شريك 2", "PARTNER 2", "partner-2", "nasr-city", "القاهرة", "مدينة نصر",
+    "فساتين ومناسبات.", "assets/img/products/p01.webp", "assets/img/products/p05.webp", "01127553859", ""),
+  S("st-trendz", "شريك 3", "PARTNER 3", "partner-3", "faisal", "الجيزة", "فيصل",
+    "قمصان وتيشيرتات رجالي.", "assets/img/products/p11.webp", "assets/img/products/p13.webp", "01127553859", ""),
+  S("st-vintage", "شريك 4", "PARTNER 4", "partner-4", "el-qobba", "القاهرة", "القبة",
+    "قطع فينتاج.", "assets/img/products/p10.webp", "assets/img/products/p08.webp", "01127553859", ""),
+  S("st-safa", "شريك 5", "PARTNER 5", "partner-5", "shubra-masr", "القاهرة", "شبرا مصر",
+    "فساتين كاجوال.", "assets/img/products/p09.webp", "assets/img/products/p05.webp", "01127553859", ""),
+  S("st-kids", "شريك 6", "PARTNER 6", "partner-6", "masaken-1000", "القاهرة", "1000 مساكن",
+    "ملابس أطفال.", "assets/img/products/p06.webp", "assets/img/products/p07.webp", "01127553859", ""),
+  S("st-khatwa", "شريك 7", "PARTNER 7", "partner-7", "shubra-el-kheima", "القاهرة", "شبرا الخيمة",
+    "أحذية وشنط ونظارات.", "assets/img/products/p17.webp", "assets/img/products/p26.webp", "01127553859", "")
 ];
 
 let n = 0;
@@ -63,22 +63,22 @@ const P = (store_id, audience, title, cat, price, compare, sizes, colors, img, d
 });
 
 const PRODUCTS = [
-  /* رجالي — ستريت لاب */
+  /* رجالي — شريك 1 */
   P("st-street", "men", "تيشيرت أوفرسايز مطبوع", "tshirts", 450, 650, ["S", "M", "L", "XL"], ["أبيض"], "assets/img/products/p12.webp", "قطن ثقيل 240 جرام، قصة أوفرسايز."),
   P("st-street", "men", "قميص بلايد أزرق", "shirts", 620, 900, ["M", "L", "XL"], ["أزرق"], "assets/img/products/p11.webp", "قميص بلايد قطن، مناسب للشغل واللبس اليومي."),
   P("st-street", "men", "قميص هاواي أزرق", "shirts", 480, 620, ["M", "L", "XL"], ["أزرق"], "assets/img/products/p14.webp", "قميص نص كم بطبعات صيفية."),
-  /* رجالي — تريندز */
+  /* رجالي — شريك 3 */
   P("st-trendz", "men", "قميص كلاسيك أزرق", "shirts", 520, 600, ["M", "L", "XL"], ["أزرق"], "assets/img/products/p15.webp", "قميص سادة بقصة slim fit."),
   P("st-trendz", "men", "قميص كاروهات أحمر", "shirts", 610, 720, ["M", "L", "XL"], ["أحمر"], "assets/img/products/p13.webp", "قميص كاروهات بقماش دافئ."),
-  /* حريمي — ستاند نور */
+  /* حريمي — شريك 2 */
   P("st-nour", "women", "فستان سواريه بطبعات", "dresses", 1450, 1800, ["S", "M", "L", "XL"], ["متعدد"], "assets/img/products/p01.webp", "فستان سواريه بقماش ستان ثقيل، مبطّن من الداخل."),
   P("st-nour", "women", "فستان أحمر سواريه", "dresses", 1250, null, ["S", "M", "L"], ["أحمر"], "assets/img/products/p02.webp", "فستان سواريه أحمر بقصة ضيقة."),
   P("st-nour", "women", "فستان أسود كلاسيك", "dresses", 990, 1150, ["S", "M", "L"], ["أسود"], "assets/img/products/p03.webp", "فستان قصير كلاسيك للخروجات المسائية."),
   P("st-nour", "women", "فستان منقط أبيض", "dresses", 780, null, ["M", "L", "XL"], ["أبيض"], "assets/img/products/p04.webp", "فستان صيفي خفيف بمنقط، قماش قطن."),
-  /* حريمي — ذا فينتاج */
+  /* حريمي — شريك 4 */
   P("st-vintage", "women", "فستان ترتان فينتاج", "dresses", 720, 950, ["S", "M"], ["أحمر"], "assets/img/products/p10.webp", "فستان ترتان بقصة واسعة من تحت."),
   P("st-vintage", "women", "فستان بيج سادة", "dresses", 620, null, ["M", "L"], ["بيج"], "assets/img/products/p08.webp", "فستان سادة بقصة مستقيمة ولون هادي."),
-  /* حريمي — الصفا */
+  /* حريمي — شريك 5 */
   P("st-safa", "women", "فستان مينت بفيونكة", "dresses", 690, 850, ["S", "M", "L"], ["أخضر"], "assets/img/products/p09.webp", "فستان مينت بحزام وفيونكة أمامية."),
   P("st-safa", "women", "فستان نبيتي طويل", "dresses", 890, 1100, ["S", "M", "L"], ["نبيتي"], "assets/img/products/p05.webp", "فستان طويل بأكمام، مناسب للزيارات."),
   /* أطفال */
@@ -141,7 +141,7 @@ PRODUCTS.forEach((p) => { p.title_en = EN_TITLES[p.title] || p.title; });
 
 const ORDER_SEED = [
   {
-    id: "or-1", order_number: "ST-261227-1001", store_id: "st-nour", store_name: "ستاند نور", store_name_en: "NOUR STAND",
+    id: "or-1", order_number: "ST-261227-1001", store_id: "st-nour", store_name: "شريك 2", store_name_en: "PARTNER 2",
     customer_name: "منة عبد الرحمن", customer_phone: "01098765432", customer_city: "القاهرة",
     customer_address: "12 شارع عباس العقاد، مدينة نصر، الدور 3", notes: "لو مفيش مقاس M هات L",
     payment_method: "cod", subtotal: 1450, shipping: 0, total: 1450, status: "new",
@@ -149,7 +149,7 @@ const ORDER_SEED = [
     items: [{ title: "فستان سواريه بطبعات", title_en: "Printed evening gown", price: 1450, qty: 1, size: "M", color: "متعدد", image_url: "assets/img/products/p01.webp" }]
   },
   {
-    id: "or-2", order_number: "ST-261227-1002", store_id: "st-khatwa", store_name: "خطوة ستاند", store_name_en: "KHATWA",
+    id: "or-2", order_number: "ST-261227-1002", store_id: "st-khatwa", store_name: "شريك 7", store_name_en: "PARTNER 7",
     customer_name: "كريم مصطفى", customer_phone: "01122334455", customer_city: "الجيزة",
     customer_address: "8 شارع التحرير، الدقي، الدور الأول", notes: "",
     payment_method: "cod", subtotal: 1450, shipping: 0, total: 1450, status: "confirmed",
@@ -160,7 +160,7 @@ const ORDER_SEED = [
     ]
   },
   {
-    id: "or-3", order_number: "ST-261226-1003", store_id: "st-street", store_name: "ستريت لاب", store_name_en: "STREET LAB",
+    id: "or-3", order_number: "ST-261226-1003", store_id: "st-street", store_name: "شريك 1", store_name_en: "PARTNER 1",
     customer_name: "أحمد سيد", customer_phone: "01233445566", customer_city: "الجيزة",
     customer_address: "شارع 9، الدقي، عمارة 5", notes: "يتصل قبل التوصيل",
     payment_method: "cod", subtotal: 1070, shipping: 0, total: 1070, status: "delivered",
@@ -182,7 +182,7 @@ const OFFERS_SEED = [
     is_active: true, sort_order: 2, created_at: new Date(Date.now() - 20 * 3600_000).toISOString()
   },
   {
-    id: "of-3", store_id: "st-street", title: "10% على أول طلب من ستريت لاب", title_en: "10% off your first Street Lab order",
+    id: "of-3", store_id: "st-street", title: "10% على أول طلب", title_en: "10% off your first order",
     discount_type: "percent", discount_value: 10, target_type: "products", category_slug: "", product_ids: ["pr-01", "pr-02"],
     is_active: true, sort_order: 3, created_at: new Date(Date.now() - 30 * 3600_000).toISOString()
   }
@@ -190,7 +190,7 @@ const OFFERS_SEED = [
 
 /* ---------------------------------------------------------------- backend */
 const OWNER_KEY = "35c89e36";
-const LS_KEY = "stand.demo.v7";
+const LS_KEY = "stand.demo.v8";
 const AUTH_KEY = "stand.demo.auth";
 
 const storeName = (id) => (STORES.find((s) => s.id === id) || {}).name || "";
@@ -422,6 +422,11 @@ export class DemoDB {
     }
     localStorage.setItem(AUTH_KEY, JSON.stringify({ email: "", role: "admin" }));
     return { email: "", role: "admin" };
+  }
+  async ownerAutoLogin() {
+    const user = { email: "", role: "admin" };
+    localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+    return user;
   }
   async signOut() { localStorage.removeItem(AUTH_KEY); }
   async currentUser() {

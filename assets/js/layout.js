@@ -41,7 +41,6 @@ export function mountLayout(active = "") {
           ${icons.cart}<span class="cart-count empty" data-cart-count>0</span>
         </a>
         ${langSwitchHtml()}
-        <a class="icon-btn" href="admin.html" aria-label="${T("لوحة التحكم", "Admin")}" title="${T("لوحة التحكم", "Admin")}">${icons.lock}</a>
       </div>
     </div>`;
 
@@ -74,7 +73,6 @@ export function mountLayout(active = "") {
       </div>
       <div>
         <h4>Admin</h4>
-        <a href="admin.html">${T("دخول لوحة التحكم", "Admin login")}</a>
         <a href="SETUP.md">${T("دليل التشغيل", "Setup guide")}</a>
       </div>
     </div>

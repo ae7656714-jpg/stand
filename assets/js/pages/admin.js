@@ -228,10 +228,10 @@ function openStoreForm(store) {
     title: isNew ? T("شريك جديد", "New stand") : T("تعديل الشريك", "Edit stand"),
     body: `
       <div class="form-grid">
-        <div class="field"><label>${T("اسم الشريك *", "Stand name *")}</label><input class="input" id="f_name" value="${esc(s.name)}" placeholder="مثال: ستاند نور"></div>
+        <div class="field"><label>${T("اسم الشريك *", "Stand name *")}</label><input class="input" id="f_name" value="${esc(s.name)}" placeholder="مثال: شريك 1"></div>
         <div class="field"><label>${T("اسم صاحب الستاند", "Stand owner name")}</label><input class="input" id="f_owner" value="${esc(s.owner_name || "")}" placeholder="مثال: محمد عادل"></div>
         <div class="form-grid two">
-          <div class="field"><label>${T("الاسم بالإنجليزي (لدليل A-Z)", "English name (A–Z)")}</label><input class="input" id="f_name_en" value="${esc(s.name_en || "")}" dir="ltr" style="text-align:left" placeholder="NOUR STAND"></div>
+          <div class="field"><label>${T("الاسم بالإنجليزي (لدليل A-Z)", "English name (A–Z)")}</label><input class="input" id="f_name_en" value="${esc(s.name_en || "")}" dir="ltr" style="text-align:left" placeholder="PARTNER 1"></div>
           <div class="field"><label>${T("الرابط (slug)", "Slug")}</label><input class="input" id="f_slug" value="${esc(s.slug)}" dir="ltr" style="text-align:left" placeholder="nour"><div class="field-hint">store.html?slug=…</div></div>
         </div>
         <div class="form-grid two">
@@ -842,8 +842,15 @@ function openModal({ title, body, footer }) {
   initI18n();
   try {
     const user = await db.currentUser();
-    if (user && user.role === "admin") { state.user = user; renderShell(); }
-    else renderLogin();
+    if (user && user.role === "admin") { state.user = user; renderShell(); return; }
+    /* لينك الأدمن الخاص: دخول مباشر في وضع الواتساب بس.
+       في وضع live بيتجاهله وبيطلب تسجيل دخول حقيقي من سوبابيز. */
+    if (window.STAND_ADMIN_ENTRY === true && MODE === "whatsapp" && typeof db.ownerAutoLogin === "function") {
+      state.user = await db.ownerAutoLogin();
+      renderShell();
+      return;
+    }
+    renderLogin();
   } catch (err) {
     console.error(err);
     renderLogin();
